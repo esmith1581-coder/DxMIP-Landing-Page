@@ -11,6 +11,10 @@ npm run build    # type-check + production build into dist/
 npm run preview  # serve the production build
 ```
 
+## Deploy
+
+Pushes to `main` build the site and publish `dist/` to GitHub Pages via `.github/workflows/deploy-pages.yml`. One-time setup: **Settings → Pages → Source: GitHub Actions**. The Vite `base` is `/DxMIP-Landing-Page/`; change it in `vite.config.ts` if the repo is renamed or a custom domain is used (set it to `/`).
+
 ## Design context
 
 - `PRODUCT.md`: product truth (audience, claims the page may make, evidence on hand).
