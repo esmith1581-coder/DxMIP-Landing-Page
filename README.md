@@ -1,6 +1,6 @@
 # DxMIP Landing Page
 
-Marketing site for **DxMIP**, the enterprise Manufacturing Platform-as-a-Service. Built with Vite, React, TypeScript, Tailwind CSS v4 and `lucide-react`.
+Marketing site for **DxMIP**, an ERP-adjacent manufacturing capability augmentation platform. Built with Vite, React, TypeScript, Tailwind CSS v4 and `lucide-react`.
 
 ## Run
 
@@ -17,6 +17,7 @@ Pushes to `main` build the site and publish `dist/` to GitHub Pages via `.github
 
 ## Design context
 
-- `PRODUCT.md`: product truth (audience, claims the page may make, evidence on hand).
+- `PRODUCT.md`: authoritative product definition, positioning, audience and claims the page may make.
+- `docs/ARCHITECTURE-EVIDENCE.md`: repository evidence behind every element of the `// 01_ARCHITECTURE` graphic.
 - `DESIGN.md`: the "Issued Drawing" visual system (tokens, type, components, rules).
 - `.claude/skills/impeccable/`: the Impeccable design skill used to build and review the UI.
