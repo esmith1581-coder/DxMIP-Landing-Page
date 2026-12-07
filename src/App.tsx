@@ -129,6 +129,8 @@ function SectionHead({
 /* 1. Top specification bar                                            */
 /* ------------------------------------------------------------------ */
 
+const YEAR = new Date().getFullYear()
+
 const NAV = [
   { label: 'Architecture', href: '#architecture' },
   { label: 'Capabilities', href: '#capabilities' },
@@ -1261,7 +1263,7 @@ function RequestFooter() {
             <dd className="text-paper">ISO 27001 / SOC2</dd>
           </dl>
           <p className="flex items-end gap-2 md:col-span-3 md:justify-end">
-            <Terminal className="h-3.5 w-3.5" aria-hidden />© {new Date().getFullYear()} DxMIP
+            <Terminal className="h-3.5 w-3.5" aria-hidden />© {YEAR} DxMIP
           </p>
         </div>
       </div>
