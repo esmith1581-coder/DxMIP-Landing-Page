@@ -1,48 +1,45 @@
-# `// 01_ARCHITECTURE` graphic: evidence
+# Landing page evidence
 
-Each element and path drawn in the landing page's architecture graphic traces to the DxMIP application repository, `esmith1581-coder/DxMIP` (inspected at commit `7a60337`). Paths below are relative to that repository. "Commercial name" is the label the landing page uses; "Repository name" is what the code and docs call it.
+Every claim on the landing page, and every element of the `// 01_ARCHITECTURE` graphic, traces to the DxMIP application repository `esmith1581-coder/DxMIP` (inspected at commit `7a60337`). Paths are relative to that repository. "Quote Engine", "Price Engine" and "Rules Engine" are commercial labels; the repository names are given alongside.
 
-## Components drawn
+## Architecture graphic
 
-| Graphic element | Commercial name | Repository name | Evidence |
-| --- | --- | --- | --- |
-| Top frame | Your existing enterprise (ERP, spreadsheets, other systems) | Customer systems / source data | `docs/architecture/customer-tenant-interfaces.md` (data path begins "Customer source → tenant-bound adapter connection"); `scripts/export-customer-tenant-diagram.mjs` node `sources` "CUSTOMER SYSTEMS: ERP / files / cameras / machines". Price lists from spreadsheets: `docs/contracts/quoting.md` § Price list import (CSV). |
-| Middle block | Connector & Adaptation Layer | Replaceable adapters; Integration service; connector contract v1 | `packages/connector/README.md`; `docs/architecture.md` ("`packages/connector` contains connector contracts"); diagram node `adapter` "REPLACEABLE ADAPTERS: Connections / mappings / canonical IDs"; module READMEs list the "Integration & Adaptation" Hub dependency. |
-| Bus line | EventBus · Transactional outbox | `EventBus`, `outbox` table, `dxmip:outbox` publisher | `packages/platform/src/Messaging/EventBus.php` (inserts into `outbox`); `packages/platform/README.md` ("Call it in the SAME transaction as business changes"); `docs/architecture.md` § Message and state ownership. |
-| Lower frame | DxMIP Hub & domain Spokes | Shared Hub services; Domain Spokes | `docs/architecture.md` (service table; "Spokes will own production orders, suppliers, quality models, and domain mappings"); `docs/architecture/customer-tenant-interfaces.md` ("Reusable Domain Spokes own business semantics; shared Hub services own execution mechanisms"). |
-| Node | Quote Engine (+ Price Engine) | M06 quotation module (`hub/app/Modules/Quoting`): `EstimatePricing`, `RatePricing`, `ProposalPricing`, `QuoteDrafts`; frontend `modules/quoting-estimation/pricing/engine.ts` | `docs/contracts/quoting.md` ("The quotation module owns its catalogue, rate tables, pricing sets, draft revisions and calculation evidence"; "fixed pricing calculation with versioned parameters"). |
-| Node | Rules Engine | Decision & Rules service (`hub/app/Modules/Decision`: `DecisionEngine`, `RuleEvaluator`, `RuleSchemas`) | `DecisionEngine::evaluate` resolves the tenant's published rule version, records `decision_evaluations` and publishes `decision.evaluated`; `docs/contracts/quoting.md` § Decision & Rules discount policy (draft → publication with `commercial.rules.approve`). |
-| Node | Domain Spokes: quality · planning | Quality domain; Production Planning module | `hub/app/Modules/Quality/README.md`; `hub/resources/js/modules/production-planning/README.md` (Hub dependencies include Decision & Rules). |
-| Node | Approvals · Audit trail | Workflow, Human Task and Audit services | `hub/app/Modules/Workflow/README.md` (linear `decision` and `approval` steps); `docs/architecture.md` service table (human-task, audit). |
-
-## Paths drawn
-
-| Tab | Path | Evidence |
+| Element | Repository basis | Evidence |
 | --- | --- | --- |
-| Extend your ERP | Existing systems → adapters → Hub (EventBus/outbox) → Quote Engine and Spokes | Data path in `docs/architecture/customer-tenant-interfaces.md`: "Customer source → tenant-bound adapter connection → canonical schema/identity validation → domain-owned state/evidence → normalized facts → exact-version decision → explicit workflow/approval". Outbox: `EventBus.php`. |
-| Quote · Price · Rules | Quote Engine → Rules Engine → Approvals | `docs/contracts/quoting.md`: a pricing-set revision can opt into a published discount policy; "M06 calls `POST /decisions` with `require_published: true`"; `POST /drafts/{id}/approval` records approval with rationale against the current revision. |
-| Shared rules | Rules Engine → Quote Engine and Spokes; → Approvals | Quoting: discount policy (above). Quality: `hub/app/Modules/Quality/QualityEvaluation.php` uses `RuleEvaluator` ("the portable Hub RuleEvaluator applies the same bounded deterministic evaluation language"). Workflow: decision steps reference `rule_key` / `rule_version`. Tenant scope: `DecisionEngine` filters every rule by `tenant_id`. |
+| Drawings (PDF · RFQ) | M06 drawing submissions | `docs/contracts/quoting.md` (`POST /drawing-submissions`, `POST /drawings`); `docs/operations/m06-estimator-browser.md` |
+| Price lists (CSV · rate tables) | Price list import, rate tables | `docs/contracts/quoting.md` § Price list import; rate-table routes |
+| Shop floor (QR scans · photos) | Capture scans; quality inspection images | `docs/mobile-operator.md`; `docs/modules/quality-inspection.md` |
+| Capture & review: AI-assisted, a person confirms | Drawing interpretation + attested parts review; price import preview + confirm; scan receipt + explicit Start/Complete; vision findings + manager disposition | `docs/contracts/quoting.md` (approval blockers `parts-review-required`, `attestation-required`); `docs/decisions/capture-manufacturing.md` ("Capture is observation only. It never transitions production"); `hub/app/Modules/Quality/README.md` |
+| EventBus · outbox | `EventBus`, `outbox` table, `dxmip:outbox` relay | `packages/platform/src/Messaging/EventBus.php`; `packages/platform/README.md` |
+| Quote Engine + Price Engine | M06 quotation module (`hub/app/Modules/Quoting`: `QuoteDrafts`, `EstimatePricing`, `RatePricing`, `ProposalPricing`); `hub/resources/js/modules/quoting-estimation/pricing/engine.ts` | `docs/contracts/quoting.md` |
+| Rules Engine (versioned · approved) | Decision & Rules service (`hub/app/Modules/Decision`) | `DecisionEngine::evaluate`; publication with `commercial.rules.approve` in `docs/contracts/quoting.md`; `hub/resources/js/platform/rules/RuleSets.tsx` (draft, test, publish) |
+| Quality · Production | M04 Quality, M02 Manufacturing/Capture | `docs/modules/quality-inspection.md`; `docs/mobile-operator.md`; `docs/owner-walkthrough.md` |
+| Approvals · Audit trail | Workflow, Human Task, Audit services; quote approval endpoint | `hub/app/Modules/Workflow/README.md`; `docs/architecture.md`; `POST /drafts/{id}/approval` |
 
-## Concepts investigated
+Paths: *Drawing to Quote* follows the browser runbook (`m06-estimator-browser.md` steps 1–13). *Shop Floor* follows `owner-walkthrough.md` steps 2–9 and the Quality approval flow in `hub/app/Modules/Quality/README.md`. *Shared Rules*: quote discount policy (`docs/contracts/quoting.md`), `QualityEvaluation.php` using `RuleEvaluator`, and workflow `decision` steps (`hub/app/Modules/Workflow/README.md`).
 
-| Concept | Finding | How the page uses it |
-| --- | --- | --- |
-| Hub-and-spoke | Verified as the architectural model. Most domain Spokes are documented as partial/future scope (`docs/system-inventory.md`). | Drawn as "Hub & domain Spokes". |
-| Connector and Adaptation Layer | Verified as a contract and boundary. `docs/architecture/frontend-integration-map.md`: "Trello, ERP and hardware adapters are not operational"; only a reference connector exists. | Drawn as an architectural layer. No named ERP connector is claimed. |
-| Technology and hardware independence | **Not stated** in the repository. Nearest evidence: "UI must not know customer ERP or hardware details" (`AGENTS.md`), "replaceable adapters", replaceable vision provider contract. | Not claimed. The page says only "replaceable adapters". |
-| Canonical manufacturing events | **Not found** under that name. The repository has "canonical facts" from adapters and a versioned JSON event envelope (`packages/platform/README.md` § Envelope). | Not claimed. The graphic says "canonical facts". |
-| Internal EventBus | Verified (`EventBus.php`). | Drawn. |
-| Database outbox pattern | Verified (`EventBus::store` inserts into `outbox`; `PublishOutbox` console command; ADR `docs/decisions/capture-manufacturing.md`). | Drawn as "transactional outbox". |
-| Quote Engine / Price Engine / Rules Engine | Verified as the quotation module, its pricing calculation and the Decision & Rules service. The names "Quote Engine", "Price Engine" and "Rules Engine" are commercial labels; the code uses the names in the table above. | Drawn with commercial labels. |
-| Tenant-defined business rules | Verified: rules are stored per tenant and key, versioned, published by an approver and evaluated against the tenant's published version. Governed import/simulation of customer rule files is a documented proposal, not implemented. | Described as tenant-defined, versioned, approved rules. Import/simulation is not claimed. |
+## Page claims
 
-## Gaps between positioning and repository status
+| Claim | Evidence |
+| --- | --- |
+| AI reads the drawing; conflicts, unstated specifications, customer questions, exclusions flagged | `m06-estimator-browser.md` step 5 (drawing register); `CABINET-INTERPRETATION-PROFILE.md` |
+| Interpretation profile is cabinet-specific today | `docs/modules/quoting-estimation.md` ("accepts one cabinet PDF … cabinet interpretation profile") |
+| Estimator corrects quantities, converts units, replaces matches, adds parts, attests | `m06-estimator-browser.md` step 8–10 |
+| Pricing: catalogue, rate tables, pricing set with margin, coefficients, rounding, minimum, VAT | `docs/contracts/quoting.md` ("The pricing set defines the currency, available policies and default commission, category coefficients, rounding, minimum, VAT and discount") |
+| Breakdown names the rule version | `hub/resources/js/modules/quoting-estimation/README.md` ("The quote breakdown names the applied discount rule, its version, facts and amount") |
+| Approval blocked by missing price, unattested review, missing customer name; rationale recorded | `docs/contracts/quoting.md` approval blockers |
+| Customer proposal, print or save as PDF | `hub/resources/js/modules/quoting-estimation/README.md` |
+| Totals provisional until attested; manual-entry fallback | `m06-estimator-browser.md` steps 9 and manual-entry fallback |
+| Saved revisions keep prices; import reaches a quote only on refresh | `docs/contracts/quoting.md` § Effect on quotes |
+| CSV price list validated and previewed before change | `docs/contracts/quoting.md` § Preview, confirmation and retry |
+| Rules drafted, tested on sample facts, published by approver, immutable | `RuleSets.tsx`; `docs/contracts/quoting.md` § Policy contract |
+| Quality: photos, findings, GO / review / NO-GO, manager disposition | `hub/app/Modules/Quality/README.md`; `QualityEvaluation.php` |
+| Production: orders, ordered operations, QR labels, phone scan, confirm start/complete, office status and history | `docs/owner-walkthrough.md`; `docs/mobile-operator.md` |
+| Single sign-on, server-checked permissions | `packages/platform/README.md` § Authentication; `AGENTS.md` |
+| Tenant isolation down to the database row | `docs/operations/platform-overview.md` ("PostgreSQL row-level security still applies"); `docs/architecture/tenant-module-entitlements.md` |
+| Modules switched on per tenant | `docs/architecture/tenant-module-entitlements.md` |
+| Audit trail: who, when, correlated request | Event envelope `actor_id`, `occurred_at`, `correlation_id` in `packages/platform/README.md` |
 
-The product definition in `PRODUCT.md` is authoritative for commercial positioning, so the page presents all six use cases as existing. For the record, the repository at the inspected commit documents:
+## Not claimed
 
-- `hub/resources/js/modules/production-planning/module.ts`: `"status": "stub"`, `"implementationStatus": "planned"`.
-- No capacity-planning module was found.
-- Quality inspection profiles are marked "illustrative pending Verde acceptance".
-- Customer ERP and hardware adapters are "Planned … not operational".
-
-The page makes no technical claims about these areas beyond the verified architecture above.
+Production planning (module status `planned`), capacity planning (no module), machine integration, supplier, financial and analytics modules, and customer ERP or hardware adapters (`docs/architecture/frontend-integration-map.md`: "not operational"). Quality inspection profiles are marked illustrative and live vision inference is a remaining release gate, so the page describes the workflow, not model accuracy.
