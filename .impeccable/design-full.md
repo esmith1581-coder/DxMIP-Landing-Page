@@ -29,7 +29,7 @@ typography:
 
 The page is an engineering drawing set issued for construction. Every surface is drafting paper on a measured grid; every container is a framed view with registration crosshairs at its corners; every number is a dimension with a unit. The visitor should feel they are reading a controlled document produced by people who build plants, not a marketing page about them.
 
-Density is high but ordered. Content sits in ruled cells separated by 1px hairlines, never in floating cards with shadows. Colour is functional and scarce: blueprint blue marks data paths, links and active states; safety amber marks the one thing to do next and live telemetry. Everything else is ink on paper.
+Density is high but ordered. Content sits in ruled cells separated by 1px hairlines, never in floating cards with shadows. Colour is functional and scarce: blueprint blue marks data paths, links and active states; safety amber marks the one thing to do next and the animated markers in the architecture drawing. Everything else is ink on paper.
 
 **Key Characteristics:**
 - Architectural grid background (8px minor / 64px major) on `#F8FAFC` paper.
@@ -47,7 +47,7 @@ Ink on drafting paper with two functional signal colours.
 - **Blueprint Tint** (#E0F2FE): selected tab and active-cell fills.
 
 ### Secondary
-- **Safety Amber** (#F59E0B): primary CTA fills and live telemetry indicators only. Never used as text on paper (fails contrast). Text on amber is Ink.
+- **Safety Amber** (#F59E0B): primary CTA fills and architecture-path markers only. Never used as text on paper (fails contrast). Text on amber is Ink.
 - **Amber Deep** (#B45309): amber hover state and amber-family small text where needed.
 
 ### Neutral
@@ -59,7 +59,7 @@ Ink on drafting paper with two functional signal colours.
 - **Ink 2 / Ink 3** (#334155 / #475569): secondary copy and captions.
 
 ### Named Rules
-**The Signal Rule.** Amber marks exactly one primary action per viewport plus live telemetry. If two amber buttons compete, one becomes an outline.
+**The Signal Rule.** Amber marks exactly one primary action per viewport plus the architecture-path markers. If two amber buttons compete, one becomes an outline.
 
 **The No-Grey-On-Colour Rule.** On the dark footer, secondary text is tinted slate (#94A3B8), never a neutral grey.
 
@@ -117,17 +117,17 @@ Square corners everywhere (radius 0). Recurring geometry: the `+` crosshair (11p
 - Native range input, 2px Ink track, Blueprint filled portion, 16px square thumb in Sheet with Ink border; focus ring Blueprint. Value readout in mono figures with unit.
 
 ### Navigation
-- Top specification bar: hairline-bottom band on Paper, logo mark + wordmark, status pill, mono nav links with Blueprint underline on hover, amber `REQUEST_DEMO` CTA. On mobile the links collapse into a toggled sheet.
+- Top specification bar: hairline-bottom band on Paper, logo mark + wordmark, positioning pill, mono nav links with Blueprint underline on hover, amber `Let's Explore` CTA. On mobile the links collapse into a toggled sheet.
 
 ### Interactive CAD Schematic (signature)
-- Inline SVG on its own grid. Three nodes (Shop Floor, Edge Gateway, Cloud PaaS Engine) with sub-component boxes, connected by paths. Tabs (`Telemetry View`, `Digital Twin`, `ERP Sync`) select which paths are active: active paths draw in Blueprint with animated dash flow and amber packets; inactive paths fall back to hairline dashes.
+- Inline SVG on its own grid. Three frames (Your Existing Enterprise, Connector & Adaptation, DxMIP Hub & Domain Spokes) with component boxes, connected by paths. Tabs (`Extend Your ERP`, `Quote · Price · Rules`, `Shared Rules`) select which paths are active: active paths draw in Blueprint with animated dash flow and amber markers; inactive paths fall back to hairline dashes. Content must trace to docs/ARCHITECTURE-EVIDENCE.md.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put a unit or standard on every number (`ms`, `h/mo`, `%`, `ISO 27001`).
+- **Do** lead with the reader's business question; keep specifications secondary.
 - **Do** use shared-hairline grids so borders stay 1px.
-- **Do** label the ROI model's assumptions next to its output.
+- **Do** keep architecture content traceable to docs/ARCHITECTURE-EVIDENCE.md.
 - **Do** theme selection (`::selection` Blueprint Tint), scrollbars and focus rings from the palette.
 
 ### Don't:

@@ -5,49 +5,97 @@
 web
 
 ## Stack
-Vite + React 19 + TypeScript, Tailwind CSS v4 (via `@tailwindcss/vite`), `lucide-react` for icons. Fonts self-hosted through Fontsource (`@fontsource-variable/archivo`, `@fontsource-variable/jetbrains-mono`). Chosen by the user in the original brief.
+Vite + React 19 + TypeScript, Tailwind CSS v4 (via `@tailwindcss/vite`), `lucide-react` for icons. Fonts self-hosted through Fontsource (`@fontsource-variable/archivo`, `@fontsource-variable/jetbrains-mono`).
+
+## Product Definition (authoritative)
+DxMIP is an **ERP-adjacent manufacturing capability augmentation platform**. It lets manufacturers extend the capabilities of their existing enterprise infrastructure without the significant cost, complexity and disruption of replacing or extensively customizing those systems. It is a flexible, cost-effective alternative for closing business capability gaps.
+
+DxMIP is **not**: an ERP replacement, an industrial IoT infrastructure platform, a machine connectivity platform, or a manufacturing operating system.
+
+## Core Value Proposition
+- Extend existing enterprise capabilities.
+- Preserve existing technology investments.
+- Reduce dependency on cumbersome enterprise software customizations.
+- Provide a lower-cost alternative to traditional enterprise software investments.
+- Reduce reliance on spreadsheets, disconnected applications, manual workarounds, tribal knowledge and fragmented information.
+- Let businesses apply their own business rules across multiple operational use cases.
+
+## Brand Messaging
+- **Extend. Don't Replace.**
+- **More capability. Lower cost. Less disruption.**
+- **Your business shouldn't be limited by your software.**
 
 ## Users
-Two audiences, weighted equally (confirmed):
+Manufacturing companies with capability gaps in their existing ERP and enterprise infrastructure. Decision-makers and stakeholders:
 
-- **Plant / OT engineering leads**: controls and automation engineers, plant IT/OT architects. They evaluate integration depth: which PLC drivers and protocols are native, edge latency, how data is modelled (Unified Namespace), and how OT networks are protected. They distrust marketing copy and read specs.
-- **Operations executives (VP Ops, COO, plant managers)**: evaluate OEE improvement, cost of unplanned downtime, and how the platform scales from one line to a multi-plant estate.
+- CEOs, business owners and managing directors.
+- COOs and manufacturing operations directors.
+- Plant managers.
+- Production and capacity planning managers.
+- Commercial, sales and estimation directors.
+- Quality management leaders.
+- Supply chain leaders.
+- CIOs, CTOs and digital transformation leaders.
 
-The page serves the engineer with technical proof first, then gives the executive an ROI argument they can test with their own numbers.
+The page appeals to business and technical decision-makers, but its primary narrative is driven by business challenges and commercial value. Controls engineers, PLC specialists and industrial automation engineers are **not** the primary audience.
 
-## Product Purpose
-DxMIP is an enterprise Manufacturing Platform-as-a-Service (PaaS): an Industry 4.0 cloud infrastructure layer that connects shop-floor equipment (PLCs, CNC machines, IoT sensors) through an edge gateway to a cloud engine that hosts a digital twin, ML models and APIs, and syncs bi-directionally with MES/ERP systems. Success for the landing page is a qualified demo request or a sandbox deployment.
+## Established Capabilities
+- **Quote Engine**: streamlines complex quoting and estimation and reduces the effort of responding to quote requests. Its associated subsystems include the Price Engine and the Rules Engine.
+- **Price Engine**: structured pricing logic that reduces reliance on manual calculations and complex spreadsheets. A subsystem of the Quote Engine.
+- **Rules Engine** (strategic differentiator): tenants define and apply business rules reflecting their own requirements. It is associated with the Quote Engine, but applies across multiple business use cases, not only quoting and pricing.
+- **ERP-adjacent capability augmentation**: complements existing enterprise infrastructure rather than replacing it.
+- **Configurability**: addresses each business's specific operational requirements rather than forcing it to adapt to the limits of existing software.
 
-## Positioning
-"The Operating System for Connected Manufacturing": one platform spanning edge connectivity, a unified data model, analytics and ERP integration, rather than a point solution for one of those layers.
+Do not redefine these relationships, and do not invent separately named engines or modules for the use cases below.
 
-## Operating Context
-Evaluators compare DxMIP against their existing PLC estate (Siemens S7, Rockwell), protocols (OPC-UA, MQTT, Modbus TCP), ERP (SAP S/4HANA) and cloud (AWS IoT). They read API specs, run sandboxes, and build business cases for capital approval.
+## Business Use Cases (existing, comparable visibility)
+- Quoting and estimation.
+- Pricing and commercial decision-making.
+- Quality management.
+- Production planning.
+- Capacity planning.
+- Tenant-defined business rules and decision-making.
 
-## Capabilities and Constraints
-Claims supplied by the user in the brief, and the only ones the page may make:
+Never describe any of these as emerging, experimental, under development, planned, future or awaiting validation. Never imply customers are being recruited to validate the product. DxMIP is not primarily a quoting application. Other business challenges can be explored in conversation; the page must not artificially limit DxMIP to this list.
 
-- System status: operational, 99.99% uptime.
-- `< 12ms` edge latency; `40+` native PLC drivers; ISO 27001 / SOC 2.
-- Protocol and system compatibility: OPC-UA, MQTT, Modbus TCP, Siemens S7, Rockwell, SAP S/4HANA, AWS IoT.
-- Platform modules: Unified Namespace (UNS), Real-Time OEE Telemetry, Predictive Maintenance ML, 3D Digital Twin Engine, Bi-Directional MES/ERP Connectors, Zero-Trust OT/IT Security.
-- Deployment tiers: **Edge Pilot** and **Enterprise Fabric**.
+## Commercial Narrative
+Lead with business problems, not technical specifications. Prospects should recognize their own operational challenges and see that a more affordable, less disruptive alternative may exist. Engagement questions are conversation openers, not feature descriptions:
 
-Undecided: pricing for either tier. The ROI calculator's coefficients are illustrative modelling assumptions and must be labelled as such on the page.
+- **ERP limitations**: Do you need more from your existing ERP without the expense of replacing or extensively customizing it?
+- **Quoting**: Is responding to quote requests a pain point for your business?
+- **Pricing**: Are your pricing decisions dependent on complex spreadsheets, manual calculations and individual expertise?
+- **Production planning**: How easily can you gain visibility into your production plans, make changes and understand their impact? How many spreadsheets, applications and conversations does it take to make a single production planning decision?
+- **Capacity planning**: Can you quickly identify available production capacity, resource constraints and potential bottlenecks?
+- **Quality management**: How easily can you identify recurring quality issues and consistently apply corrective actions?
+- **Business rules**: Is critical business logic buried in spreadsheets, documentation or the heads of key employees?
+- **Fragmented information**: How much time does your team spend gathering information from disconnected systems before making business decisions?
+- **Other challenges**: What business processes are you managing outside your ERP because your existing systems cannot adequately support them?
 
-## Brand Commitments
-- Name: **DxMIP**.
-- Calls to action: `REQUEST_DEMO`, `Deploy Sandbox`, `Read API Specs`.
-- Voice: precise, engineering-grade, specification-like. Short declaratives, units on every number.
+## Calls to Action
+- Primary CTA: **Let's Explore What's Possible**.
+- Supporting copy: *A conversation about your business, your challenges and your options.*
+- Contextual CTAs may appear throughout, but all support the same consultative engagement.
+- Retired and not to be reused: `REQUEST_DEMO`, `Deploy Sandbox`, `Read API Specs`, `Validate with your data`. No pilot-recruitment or product-validation messaging.
+
+## Architecture (verified, for the `// 01_ARCHITECTURE` graphic)
+Technical assertions must trace to the DxMIP application repository (`esmith1581-coder/DxMIP`), not to this page or earlier versions of this file. Evidence for every assertion the graphic makes is in [`docs/ARCHITECTURE-EVIDENCE.md`](docs/ARCHITECTURE-EVIDENCE.md). In summary, the graphic may show:
+
+- Hub-and-spoke: shared Hub services (Decision & Rules, Workflow and approvals, Integration, Audit, Events) with domain Spokes that own business meaning.
+- Connector and Adaptation Layer: replaceable adapters that sit between customer systems and DxMIP and map source data into canonical facts.
+- Rules Engine: tenant-scoped, versioned rules, published with approval, evaluated with recorded evidence; used by quoting, quality and workflow approvals.
+- Quote Engine with its Price Engine: versioned price lists, rate tables and pricing sets; opt-in published rules; approval of each calculated revision.
+- Internal EventBus with a transactional (database) outbox.
+
+The graphic must not show machine connectivity, PLC/CNC/sensor sources, edge gateways, digital twins, ML models or named third-party ERP connectors. Do not claim technology or hardware independence beyond "replaceable adapters", and do not call events "canonical manufacturing events".
 
 ## Evidence on Hand
-None beyond the claims above. There are no customer names, logos, testimonials, case studies or prices. Do not fabricate any of them.
+No customer names, logos, testimonials, case studies, performance metrics, uptime figures, certifications or prices. Do not fabricate any of them, and do not attach numbers to claims.
 
 ## Product Principles
-1. Specs over slogans: every claim carries a unit, a protocol name or a standard.
-2. Show the data path: the product is a pipeline, so the page draws it.
-3. Let buyers test the argument: ROI is computed from their inputs, with assumptions shown.
-4. Technical and executive readers get equal footing; neither is talked down to.
+1. Problems before features: open with the reader's operational challenge.
+2. Extend, don't replace: every section reinforces that existing systems stay.
+3. Show the real architecture, simply: draw only what the product verifiably does.
+4. Invite a conversation, never a hard sell.
 
 ## Accessibility & Inclusion
-WCAG 2.2 AA: text contrast ≥ 4.5:1, keyboard-operable tabs and sliders, visible focus, reduced-motion respected for animated data flow.
+WCAG 2.2 AA: text contrast ≥ 4.5:1, keyboard-operable tabs, visible focus, reduced motion respected for animated paths.
