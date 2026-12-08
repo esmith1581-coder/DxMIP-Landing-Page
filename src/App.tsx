@@ -247,13 +247,14 @@ type PathKey =
   | 'review'
   | 'busL'
   | 'busR'
-  | 'quote'
+  | 'price'
   | 'rules'
   | 'ops'
+  | 'priceQuote'
+  | 'rulesQuote'
   | 'quoteApprove'
-  | 'rulesApprove'
   | 'opsApprove'
-type NodeKey = 'drawings' | 'prices' | 'floor' | 'review' | 'quote' | 'rules' | 'ops' | 'approve'
+type NodeKey = 'drawings' | 'prices' | 'floor' | 'review' | 'price' | 'rules' | 'ops' | 'quote' | 'approve'
 
 const PATHS: Record<PathKey, string> = {
   drawings: 'M120 136 V180 H260 V222',
@@ -262,12 +263,13 @@ const PATHS: Record<PathKey, string> = {
   review: 'M300 294 V398',
   busL: 'M300 398 H120',
   busR: 'M300 398 H480',
-  quote: 'M120 398 V428',
-  rules: 'M300 398 V428',
-  ops: 'M480 398 V428',
-  quoteApprove: 'M120 484 V550 H200',
-  rulesApprove: 'M300 484 V530',
-  opsApprove: 'M480 484 V550 H400',
+  price: 'M120 398 V418',
+  rules: 'M300 398 V418',
+  ops: 'M480 398 V418',
+  priceQuote: 'M120 470 V512',
+  rulesQuote: 'M300 470 V512',
+  quoteApprove: 'M380 540 H400',
+  opsApprove: 'M480 470 V512',
 }
 
 const VIEWS: Record<
@@ -283,11 +285,11 @@ const VIEWS: Record<
 > = {
   quote: {
     label: 'Drawing to Quote',
-    paths: ['drawings', 'prices', 'review', 'busL', 'quote', 'rules', 'quoteApprove'],
-    reverse: ['rules'],
-    nodes: ['drawings', 'prices', 'review', 'quote', 'rules', 'approve'],
-    route: 'PDF -> AI READING -> PARTS REVIEW -> QUOTE + PRICE -> RULES -> APPROVAL',
-    note: 'An AI model reads the drawing into a parts list. An estimator confirms every part against your catalogue, the Price Engine prices it from your price lists and pricing set, your published discount rules apply, and a person approves the revision.',
+    paths: ['drawings', 'prices', 'review', 'busL', 'price', 'rules', 'priceQuote', 'rulesQuote', 'quoteApprove'],
+    reverse: [],
+    nodes: ['drawings', 'prices', 'review', 'price', 'rules', 'quote', 'approve'],
+    route: 'PDF -> PARTS REVIEW -> PRICE ENGINE + RULES ENGINE -> QUOTE ENGINE -> APPROVAL',
+    note: 'An AI model reads the drawing and an estimator confirms every part. Then the Price Engine prices each line from your catalogue, rate tables and pricing set, while the Rules Engine applies your published rules to the quote. Both are deterministic and pinned to exact versions, so the Quote Engine builds the quote from reliable, repeatable numbers. A person approves the revision.',
   },
   floor: {
     label: 'Shop Floor',
@@ -299,7 +301,7 @@ const VIEWS: Record<
   },
   rules: {
     label: 'Shared Rules',
-    paths: ['rules', 'busL', 'busR', 'quote', 'ops', 'rulesApprove'],
+    paths: ['rules', 'busR', 'ops', 'rulesQuote', 'quoteApprove', 'opsApprove'],
     reverse: ['rules'],
     nodes: ['rules', 'quote', 'ops', 'approve'],
     route: 'RULES ENGINE -> QUOTES · INSPECTION CRITERIA · APPROVAL WORKFLOWS',
@@ -500,37 +502,57 @@ function Schematic() {
           </text>
           <SchematicNode
             x={40}
-            y={428}
+            y={418}
             w={160}
-            h={56}
-            title="Quote Engine"
-            sub="+ PRICE ENGINE"
-            active={isNode('quote')}
+            h={52}
+            title="Price Engine"
+            sub="CATALOGUE · RATES · SETS"
+            active={isNode('price')}
           />
           <SchematicNode
             x={220}
-            y={428}
+            y={418}
             w={160}
-            h={56}
+            h={52}
             title="Rules Engine"
             sub="VERSIONED · APPROVED"
             active={isNode('rules')}
           />
           <SchematicNode
             x={400}
-            y={428}
+            y={418}
             w={160}
-            h={56}
+            h={52}
             title="Quality · Production"
             sub="INSPECTION · TRACKING"
             active={isNode('ops')}
           />
+          {/* Price + Rules feed the Quote Engine together: dimension bracket */}
+          <g stroke="#475569" strokeWidth="1">
+            <line x1="120" y1="491.5" x2="300" y2="491.5" />
+            <line x1="126" y1="488" x2="126" y2="495" />
+            <line x1="294" y1="488" x2="294" y2="495" />
+          </g>
+          <rect x="150" y="482" width="120" height="19" fill="#0F172A" />
+          <text x="210" y="495.5" textAnchor="middle" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fontWeight={600} letterSpacing="0.06em" fill="#F8FAFC">
+            DETERMINISTIC
+          </text>
           <SchematicNode
-            x={200}
-            y={530}
-            w={200}
-            h={40}
-            title="Approvals · Audit Trail"
+            x={40}
+            y={512}
+            w={340}
+            h={56}
+            title="Quote Engine"
+            sub="PRICED LINES + RULE OUTCOMES -> QUOTE"
+            active={isNode('quote')}
+          />
+          <SchematicNode
+            x={400}
+            y={512}
+            w={160}
+            h={56}
+            title="Approvals"
+            sub="AUDIT TRAIL"
             active={isNode('approve')}
           />
 

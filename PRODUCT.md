@@ -70,7 +70,7 @@ Lead with business problems, not technical specifications. Prospects should reco
 - Retired and not to be reused: `REQUEST_DEMO`, `Deploy Sandbox`, `Read API Specs`, `Validate with your data`. No pilot-recruitment or product-validation messaging.
 
 ## Architecture (verified, for the `// 01_ARCHITECTURE` graphic)
-Evidence for every element is in [`docs/ARCHITECTURE-EVIDENCE.md`](docs/ARCHITECTURE-EVIDENCE.md). The graphic shows what comes in (drawings, price lists, QR scans and photos), capture and review where a person confirms, and the hub: EventBus with transactional outbox, Quote Engine with Price Engine, Rules Engine, Quality and Production modules, and approvals with audit trail. It must not show ERP integration, machine connectivity, edge gateways, digital twins or ML models.
+Evidence for every element is in [`docs/ARCHITECTURE-EVIDENCE.md`](docs/ARCHITECTURE-EVIDENCE.md). The graphic shows what comes in (drawings, price lists, QR scans and photos), capture and review where a person confirms, and the hub: EventBus with transactional outbox, Price Engine and Rules Engine working together to feed the Quote Engine deterministically (this is a headline differentiator and must stay visible), Quality and Production modules, and approvals with audit trail. It must not show ERP integration, machine connectivity, edge gateways, digital twins or ML models.
 
 ## Evidence on Hand
 No customer names, logos, testimonials, case studies, performance metrics, uptime figures, certifications or prices. Do not fabricate any of them, and do not attach numbers to claims.
