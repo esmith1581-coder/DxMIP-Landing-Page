@@ -11,10 +11,12 @@ Every claim on the landing page, and every element of the `// 01_ARCHITECTURE` g
 | Shop floor (QR scans · photos) | Capture scans; quality inspection images | `docs/mobile-operator.md`; `docs/modules/quality-inspection.md` |
 | Capture & review: AI-assisted, a person confirms | Drawing interpretation + attested parts review; price import preview + confirm; scan receipt + explicit Start/Complete; vision findings + manager disposition | `docs/contracts/quoting.md` (approval blockers `parts-review-required`, `attestation-required`); `docs/decisions/capture-manufacturing.md` ("Capture is observation only. It never transitions production"); `hub/app/Modules/Quality/README.md` |
 | EventBus · outbox | `EventBus`, `outbox` table, `dxmip:outbox` relay | `packages/platform/src/Messaging/EventBus.php`; `packages/platform/README.md` |
-| Quote Engine + Price Engine | M06 quotation module (`hub/app/Modules/Quoting`: `QuoteDrafts`, `EstimatePricing`, `RatePricing`, `ProposalPricing`); `hub/resources/js/modules/quoting-estimation/pricing/engine.ts` | `docs/contracts/quoting.md` |
+| Price Engine (own node) and Quote Engine | M06 quotation module (`hub/app/Modules/Quoting`: `QuoteDrafts`, `EstimatePricing`, `RatePricing`, `ProposalPricing`); `hub/resources/js/modules/quoting-estimation/pricing/engine.ts` | `docs/contracts/quoting.md` |
 | Rules Engine (versioned · approved) | Decision & Rules service (`hub/app/Modules/Decision`) | `DecisionEngine::evaluate`; publication with `commercial.rules.approve` in `docs/contracts/quoting.md`; `hub/resources/js/platform/rules/RuleSets.tsx` (draft, test, publish) |
 | Quality · Production | M04 Quality, M02 Manufacturing/Capture | `docs/modules/quality-inspection.md`; `docs/mobile-operator.md`; `docs/owner-walkthrough.md` |
 | Approvals · Audit trail | Workflow, Human Task, Audit services; quote approval endpoint | `hub/app/Modules/Workflow/README.md`; `docs/architecture.md`; `POST /drafts/{id}/approval` |
+
+Price Engine and Rules Engine both feed the Quote Engine, marked **deterministic**: pricing is a "fixed pricing calculation with versioned parameters" with pinned catalogue snapshots (`docs/contracts/quoting.md`), and rules use "the same bounded deterministic evaluation language" (`hub/app/Modules/Quality/README.md`) evaluated against an exact published version (`DecisionEngine::evaluate`).
 
 Paths: *Drawing to Quote* follows the browser runbook (`m06-estimator-browser.md` steps 1–13). *Shop Floor* follows `owner-walkthrough.md` steps 2–9 and the Quality approval flow in `hub/app/Modules/Quality/README.md`. *Shared Rules*: quote discount policy (`docs/contracts/quoting.md`), `QualityEvaluation.php` using `RuleEvaluator`, and workflow `decision` steps (`hub/app/Modules/Workflow/README.md`).
 

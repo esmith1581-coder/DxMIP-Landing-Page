@@ -42,14 +42,18 @@ function Crosshairs({ light = false }: { light?: boolean }) {
   )
 }
 
-function LogoMark({ className = 'h-7 w-7' }: { className?: string }) {
+const BRAND = `${import.meta.env.BASE_URL}brand/`
+
+/** DxMIP logo lockup from the brand guide: mark + wordmark, full colour or reversed for dark backgrounds. */
+function Logo({ reversed = false, size = 'md' }: { reversed?: boolean; size?: 'md' | 'sm' }) {
+  const tone = reversed ? 'reversed' : 'color'
+  const mark = size === 'md' ? 'h-9' : 'h-8'
+  const word = size === 'md' ? 'h-[22px]' : 'h-5'
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" fill="#0F172A" />
-      <rect x="6.5" y="6.5" width="19" height="19" fill="none" stroke="#F8FAFC" strokeWidth="2" />
-      <rect x="12" y="12" width="13.5" height="13.5" fill="#0284C7" />
-      <circle cx="12" cy="12" r="2.5" fill="#F59E0B" />
-    </svg>
+    <span className="flex items-center gap-2.5">
+      <img src={`${BRAND}dxmip-mark-${tone}.png`} alt="" className={`${mark} w-auto`} />
+      <img src={`${BRAND}dxmip-wordmark-${tone}.png`} alt="DxMIP" className={`${word} w-auto`} />
+    </span>
   )
 }
 
@@ -66,7 +70,7 @@ function ButtonLink({ href, children, variant = 'primary', className = '', icon,
   const base =
     'group inline-flex min-h-11 items-center justify-center gap-2 border px-5 font-mono text-[13px] font-semibold uppercase tracking-[0.06em] transition-colors duration-150 ease-out active:translate-y-px'
   const styles = {
-    primary: 'border-ink bg-amber text-ink hover:bg-amber-hover',
+    primary: 'border-ink bg-signal text-ink hover:bg-signal-hover',
     secondary: 'border-ink bg-sheet text-ink hover:bg-blueprint-tint',
     'ghost-dark': 'border-slate-tint/60 bg-transparent text-paper hover:border-paper hover:bg-white/5',
   }[variant]
@@ -100,7 +104,7 @@ function SectionHead({
 }) {
   return (
     <div
-      className={`grid gap-y-4 border-b pb-10 md:grid-cols-12 md:gap-x-6 ${dark ? 'border-ink-2' : 'border-hairline'}`}
+      className={`grid gap-y-4 border-b pb-10 md:grid-cols-12 md:gap-x-6 ${dark ? 'border-ink-3' : 'border-hairline'}`}
     >
       <p
         className={`font-mono text-xs font-medium uppercase tracking-[0.08em] md:col-span-3 md:pt-2 ${
@@ -163,22 +167,17 @@ function SpecBar() {
     <header className="sticky top-0 z-40 border-b border-hairline bg-paper/95 backdrop-blur-[2px]">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-6 px-4 sm:px-6">
         <a href="#top" className="flex items-center gap-2.5" aria-label="DxMIP home">
-          <LogoMark />
-          <span className="display text-xl leading-none tracking-[-0.02em]">DxMIP</span>
+          <Logo />
         </a>
 
-        <p className="hidden items-center gap-2 border border-hairline bg-sheet px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.04em] text-ink-2 xl:flex">
-          <span aria-hidden className="h-1.5 w-1.5 bg-blueprint" />
-          [ERP-ADJACENT // EXTEND, DON'T REPLACE]
-        </p>
 
-        <nav aria-label="Primary" className="ml-auto hidden md:block">
+        <nav aria-label="Primary" className="ml-auto hidden lg:block">
           <ul className="flex items-center gap-1">
             {NAV.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-2 underline-offset-[6px] transition-colors hover:text-blueprint-text hover:underline"
+                  className="whitespace-nowrap px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-2 underline-offset-[6px] transition-colors hover:text-blueprint-text hover:underline"
                 >
                   {item.label}
                 </a>
@@ -187,13 +186,13 @@ function SpecBar() {
           </ul>
         </nav>
 
-        <ButtonLink href="#explore" className="ml-auto h-10 min-h-10 whitespace-nowrap px-4 max-sm:hidden md:ml-0">
+        <ButtonLink href="#explore" className="ml-auto h-10 min-h-10 whitespace-nowrap px-4 max-sm:hidden lg:ml-0">
           Let's Explore
         </ButtonLink>
 
         <button
           type="button"
-          className="ml-auto inline-flex h-10 w-10 items-center justify-center border border-ink bg-sheet sm:ml-0 md:hidden"
+          className="ml-auto inline-flex h-10 w-10 items-center justify-center border border-ink bg-sheet sm:ml-0 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
@@ -204,7 +203,7 @@ function SpecBar() {
       </div>
 
       {open ? (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-hairline bg-paper md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-hairline bg-paper lg:hidden">
           <ul className="mx-auto max-w-[1280px] divide-y divide-hairline px-4">
             {NAV.map((item) => (
               <li key={item.href}>
@@ -247,13 +246,14 @@ type PathKey =
   | 'review'
   | 'busL'
   | 'busR'
-  | 'quote'
+  | 'price'
   | 'rules'
   | 'ops'
+  | 'priceQuote'
+  | 'rulesQuote'
   | 'quoteApprove'
-  | 'rulesApprove'
   | 'opsApprove'
-type NodeKey = 'drawings' | 'prices' | 'floor' | 'review' | 'quote' | 'rules' | 'ops' | 'approve'
+type NodeKey = 'drawings' | 'prices' | 'floor' | 'review' | 'price' | 'rules' | 'ops' | 'quote' | 'approve'
 
 const PATHS: Record<PathKey, string> = {
   drawings: 'M120 136 V180 H260 V222',
@@ -262,12 +262,13 @@ const PATHS: Record<PathKey, string> = {
   review: 'M300 294 V398',
   busL: 'M300 398 H120',
   busR: 'M300 398 H480',
-  quote: 'M120 398 V428',
-  rules: 'M300 398 V428',
-  ops: 'M480 398 V428',
-  quoteApprove: 'M120 484 V550 H200',
-  rulesApprove: 'M300 484 V530',
-  opsApprove: 'M480 484 V550 H400',
+  price: 'M120 398 V418',
+  rules: 'M300 398 V418',
+  ops: 'M480 398 V418',
+  priceQuote: 'M120 470 V512',
+  rulesQuote: 'M300 470 V512',
+  quoteApprove: 'M380 540 H400',
+  opsApprove: 'M480 470 V512',
 }
 
 const VIEWS: Record<
@@ -283,11 +284,11 @@ const VIEWS: Record<
 > = {
   quote: {
     label: 'Drawing to Quote',
-    paths: ['drawings', 'prices', 'review', 'busL', 'quote', 'rules', 'quoteApprove'],
-    reverse: ['rules'],
-    nodes: ['drawings', 'prices', 'review', 'quote', 'rules', 'approve'],
-    route: 'PDF -> AI READING -> PARTS REVIEW -> QUOTE + PRICE -> RULES -> APPROVAL',
-    note: 'An AI model reads the drawing into a parts list. An estimator confirms every part against your catalogue, the Price Engine prices it from your price lists and pricing set, your published discount rules apply, and a person approves the revision.',
+    paths: ['drawings', 'prices', 'review', 'busL', 'price', 'rules', 'priceQuote', 'rulesQuote', 'quoteApprove'],
+    reverse: [],
+    nodes: ['drawings', 'prices', 'review', 'price', 'rules', 'quote', 'approve'],
+    route: 'PDF -> PARTS REVIEW -> PRICE ENGINE + RULES ENGINE -> QUOTE ENGINE -> APPROVAL',
+    note: 'An AI model reads the drawing and an estimator confirms every part. Then the Price Engine prices each line from your catalogue, rate tables and pricing set, while the Rules Engine applies your published rules to the quote. Both are deterministic and pinned to exact versions, so the Quote Engine builds the quote from reliable, repeatable numbers. A person approves the revision.',
   },
   floor: {
     label: 'Shop Floor',
@@ -299,7 +300,7 @@ const VIEWS: Record<
   },
   rules: {
     label: 'Shared Rules',
-    paths: ['rules', 'busL', 'busR', 'quote', 'ops', 'rulesApprove'],
+    paths: ['rules', 'busR', 'ops', 'rulesQuote', 'quoteApprove', 'opsApprove'],
     reverse: ['rules'],
     nodes: ['rules', 'quote', 'ops', 'approve'],
     route: 'RULES ENGINE -> QUOTES · INSPECTION CRITERIA · APPROVAL WORKFLOWS',
@@ -333,8 +334,8 @@ function SchematicNode({
         y={y + 0.5}
         width={w}
         height={h}
-        fill={active ? '#E0F2FE' : '#FFFFFF'}
-        stroke={active ? '#0284C7' : '#94A3B8'}
+        fill={active ? '#E3F7F8' : '#FFFFFF'}
+        stroke={active ? '#0B7377' : '#94A3B8'}
         strokeWidth={active ? 1.5 : 1}
         strokeDasharray={dashed ? '4 3' : undefined}
         style={{ transition: 'fill 300ms cubic-bezier(0.16,1,0.3,1), stroke 300ms cubic-bezier(0.16,1,0.3,1)' }}
@@ -342,15 +343,15 @@ function SchematicNode({
       <text
         x={x + 12}
         y={y + (sub ? 24 : h / 2 + 4)}
-        fontFamily="'Archivo Variable', sans-serif"
+        fontFamily="'Inter Variable', sans-serif"
         fontWeight={700}
         fontSize={13}
-        fill="#0F172A"
+        fill="#0F2D3D"
       >
         {title}
       </text>
       {sub ? (
-        <text x={x + 12} y={y + 42} fontFamily="'JetBrains Mono Variable', monospace" fontSize={10} fill="#475569">
+        <text x={x + 12} y={y + 42} fontFamily="'JetBrains Mono Variable', monospace" fontSize={10} fill="#29475A">
           {sub}
         </text>
       ) : null}
@@ -362,7 +363,7 @@ function FrameLabel({ x, y, children }: { x: number; y: number; children: string
   const width = children.length * 6.6 + 16
   return (
     <g>
-      <rect x={x} y={y - 9} width={width} height={18} fill="#0F172A" />
+      <rect x={x} y={y - 9} width={width} height={18} fill="#0F2D3D" />
       <text
         x={x + 8}
         y={y + 4}
@@ -443,7 +444,7 @@ function Schematic() {
           aria-label={`DxMIP architecture, ${active.label}: ${active.route}`}
         >
           {/* Inputs frame */}
-          <rect x="20.5" y="40.5" width="559" height="112" fill="none" stroke="#0F172A" strokeWidth="1" />
+          <rect x="20.5" y="40.5" width="559" height="112" fill="none" stroke="#0F2D3D" strokeWidth="1" />
           <FrameLabel x={20} y={40}>
             WHAT COMES IN
           </FrameLabel>
@@ -478,59 +479,79 @@ function Schematic() {
             active={isNode('review')}
           />
           {/* dimension line */}
-          <g stroke="#475569" strokeWidth="1">
+          <g stroke="#29475A" strokeWidth="1">
             <line x1="440" y1="222.5" x2="470" y2="222.5" />
             <line x1="440" y1="294.5" x2="470" y2="294.5" />
             <line x1="462.5" y1="222" x2="462.5" y2="294" />
           </g>
-          <text x="472" y="256" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fill="#475569">
+          <text x="472" y="256" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fill="#29475A">
             NOTHING COMMITS
           </text>
-          <text x="472" y="270" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fill="#475569">
+          <text x="472" y="270" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fill="#29475A">
             UNCONFIRMED
           </text>
 
           {/* Hub frame */}
-          <rect x="20.5" y="350.5" width="559" height="239" fill="none" stroke="#0F172A" strokeWidth="1" />
+          <rect x="20.5" y="350.5" width="559" height="239" fill="none" stroke="#0F2D3D" strokeWidth="1" />
           <FrameLabel x={20} y={350}>
             DxMIP HUB & MODULES
           </FrameLabel>
-          <text x="40" y="388" fontFamily="'JetBrains Mono Variable', monospace" fontSize="9.5" fill="#475569">
+          <text x="40" y="388" fontFamily="'JetBrains Mono Variable', monospace" fontSize="9.5" fill="#29475A">
             EVENTBUS · OUTBOX
           </text>
           <SchematicNode
             x={40}
-            y={428}
+            y={418}
             w={160}
-            h={56}
-            title="Quote Engine"
-            sub="+ PRICE ENGINE"
-            active={isNode('quote')}
+            h={52}
+            title="Price Engine"
+            sub="CATALOGUE · RATES · SETS"
+            active={isNode('price')}
           />
           <SchematicNode
             x={220}
-            y={428}
+            y={418}
             w={160}
-            h={56}
+            h={52}
             title="Rules Engine"
             sub="VERSIONED · APPROVED"
             active={isNode('rules')}
           />
           <SchematicNode
             x={400}
-            y={428}
+            y={418}
             w={160}
-            h={56}
+            h={52}
             title="Quality · Production"
             sub="INSPECTION · TRACKING"
             active={isNode('ops')}
           />
+          {/* Price + Rules feed the Quote Engine together: dimension bracket */}
+          <g stroke="#29475A" strokeWidth="1">
+            <line x1="120" y1="491.5" x2="300" y2="491.5" />
+            <line x1="126" y1="488" x2="126" y2="495" />
+            <line x1="294" y1="488" x2="294" y2="495" />
+          </g>
+          <rect x="150" y="482" width="120" height="19" fill="#0F2D3D" />
+          <text x="210" y="495.5" textAnchor="middle" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fontWeight={600} letterSpacing="0.06em" fill="#F8FAFC">
+            DETERMINISTIC
+          </text>
           <SchematicNode
-            x={200}
-            y={530}
-            w={200}
-            h={40}
-            title="Approvals · Audit Trail"
+            x={40}
+            y={512}
+            w={340}
+            h={56}
+            title="Quote Engine"
+            sub="PRICED LINES + RULE OUTCOMES -> QUOTE"
+            active={isNode('quote')}
+          />
+          <SchematicNode
+            x={400}
+            y={512}
+            w={160}
+            h={56}
+            title="Approvals"
+            sub="AUDIT TRAIL"
             active={isNode('approve')}
           />
 
@@ -552,10 +573,10 @@ function Schematic() {
             [120, 398],
             [480, 398],
           ].map(([cx, cy]) => (
-            <rect key={`${cx}-${cy}`} x={cx - 3} y={cy - 3} width="6" height="6" fill="#0F172A" />
+            <rect key={`${cx}-${cy}`} x={cx - 3} y={cy - 3} width="6" height="6" fill="#0F2D3D" />
           ))}
 
-          {/* Packets: amber markers travelling along live paths */}
+          {/* Packets: teal markers travelling along live paths */}
           <g key={view}>
             {active.paths.map((k, i) => {
               const reverse = active.reverse.includes(k)
@@ -567,8 +588,8 @@ function Schematic() {
                   y="-3"
                   width="6"
                   height="6"
-                  fill="#F59E0B"
-                  stroke="#0F172A"
+                  fill="#12C6CB"
+                  stroke="#0F2D3D"
                   strokeWidth="1"
                   visibility="hidden"
                 >
@@ -645,7 +666,7 @@ function Hero() {
                 <dt className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-ink-3">
                   {k.label}
                 </dt>
-                <dd className="mt-2 text-[17px] font-bold leading-tight text-ink" style={{ fontVariationSettings: "'wdth' 108" }}>
+                <dd className="mt-2 text-[17px] font-bold leading-tight text-ink">
                   {k.value}
                 </dd>
               </div>
@@ -695,7 +716,6 @@ function BuiltStrip() {
                 <span className="font-mono text-[10px] font-medium tracking-[0.1em] text-ink-3">{p.kind}</span>
                 <span
                   className="font-sans text-[15px] font-bold leading-snug tracking-[-0.01em] text-ink"
-                  style={{ fontVariationSettings: "'wdth' 108" }}
                 >
                   {p.name}
                 </span>
@@ -786,7 +806,6 @@ function Challenges({ onPick }: { onPick: (t: Topic) => void }) {
               </div>
               <h3
                 className="mt-6 text-[17px] font-bold leading-snug tracking-[-0.01em] text-ink"
-                style={{ fontVariationSettings: "'wdth' 106" }}
               >
                 {question}
               </h3>
@@ -880,7 +899,6 @@ function DrawingToQuote() {
               </div>
               <h3
                 className="mt-5 text-lg font-bold leading-tight tracking-[-0.01em] text-ink"
-                style={{ fontVariationSettings: "'wdth' 110" }}
               >
                 {s.title}
               </h3>
@@ -981,7 +999,6 @@ function Capabilities() {
             <Scale className="mt-6 h-5 w-5 text-ink" strokeWidth={1.5} aria-hidden />
             <h3
               className="mt-4 text-2xl font-bold leading-tight tracking-[-0.01em] text-ink"
-              style={{ fontVariationSettings: "'wdth' 110" }}
             >
               Rules Engine
             </h3>
@@ -1021,7 +1038,6 @@ function Capabilities() {
             </div>
             <h3
               className="mt-6 text-lg font-bold leading-tight tracking-[-0.01em] text-ink"
-              style={{ fontVariationSettings: "'wdth' 110" }}
             >
               Built-in controls
             </h3>
@@ -1066,7 +1082,6 @@ function CapabilityCard({ id, icon: Icon, title, body, spec }: (typeof CAPABILIT
       </div>
       <h3
         className="mt-8 text-lg font-bold leading-tight tracking-[-0.01em] text-ink"
-        style={{ fontVariationSettings: "'wdth' 110" }}
       >
         {title}
       </h3>
@@ -1120,7 +1135,7 @@ function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} className="font-mono text-[11px] text-amber">
+        <p id={`${htmlFor}-error`} className="font-mono text-[11px] text-signal">
           ! {error}
         </p>
       ) : null}
@@ -1163,16 +1178,16 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
     }
   }
 
-  const border = (k: keyof FormState) => (errors[k] ? 'border-amber' : 'border-ink-2')
+  const border = (k: keyof FormState) => (errors[k] ? 'border-signal' : 'border-field-dark')
 
   return (
     <footer id="explore" aria-labelledby="explore-title" className="blueprint-grid-dark scroll-mt-16 text-paper">
       <div className="mx-auto max-w-[1280px] px-4 pt-20 pb-10 sm:px-6 lg:pt-24">
         <SectionHead id="explore-title" dark tag="// 05_EXPLORE" title={PRIMARY_CTA} lede={CTA_SUPPORT} />
 
-        <div className="relative mt-12 grid border border-ink-2 bg-ink lg:grid-cols-12">
+        <div className="relative mt-12 grid border border-ink-3 bg-ink lg:grid-cols-12">
           <Crosshairs light />
-          <div className="border-b border-ink-2 p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0">
+          <div className="border-b border-ink-3 p-6 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0">
             <p className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-tint">
               <MessagesSquare className="h-3.5 w-3.5" aria-hidden />
               What we'll talk about
@@ -1186,9 +1201,9 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
               ].map(([n, label]) => (
                 <li
                   key={n}
-                  className="grid grid-cols-[40px_1fr] items-baseline gap-2 border-b border-dashed border-ink-2 pb-3 last:border-b-0"
+                  className="grid grid-cols-[40px_1fr] items-baseline gap-2 border-b border-dashed border-ink-3 pb-3 last:border-b-0"
                 >
-                  <span className="figure text-xs text-amber">{n}</span>
+                  <span className="figure text-xs text-signal">{n}</span>
                   <span className="text-[15px] text-paper">{label}</span>
                 </li>
               ))}
@@ -1204,7 +1219,7 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
                 role="status"
                 className="flex h-full flex-col justify-center gap-4 border border-dashed border-blueprint p-8"
               >
-                <p className="font-mono text-xs font-semibold tracking-[0.08em] text-amber">[MESSAGE_RECEIVED]</p>
+                <p className="font-mono text-xs font-semibold tracking-[0.08em] text-signal">[MESSAGE_RECEIVED]</p>
                 <p className="display max-w-[24ch] text-2xl leading-tight text-paper">
                   Thank you. We'll reply to {sent} to arrange a conversation.
                 </p>
@@ -1259,7 +1274,7 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
                       id={`${id}-role`}
                       value={form.role}
                       onChange={set('role')}
-                      className={`${inputCls} border-ink-2 appearance-none pr-10`}
+                      className={`${inputCls} border-field-dark appearance-none pr-10`}
                     >
                       <option value="">Select</option>
                       {ROLES.map((r) => (
@@ -1276,7 +1291,7 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
                         id={`${id}-topic`}
                         value={topic}
                         onChange={(e) => onTopic(e.target.value as Topic)}
-                        className={`${inputCls} border-ink-2 appearance-none pr-10`}
+                        className={`${inputCls} border-field-dark appearance-none pr-10`}
                       >
                         <option value="">Select</option>
                         {TOPICS.map((t) => (
@@ -1294,17 +1309,17 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
                       rows={4}
                       value={form.message}
                       onChange={set('message')}
-                      className={`${inputCls} border-ink-2 py-2.5 leading-relaxed`}
+                      className={`${inputCls} border-field-dark py-2.5 leading-relaxed`}
                     />
                   </Field>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink-2 pt-6 sm:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink-3 pt-6 sm:col-span-2">
                   <p className="max-w-[40ch] text-xs leading-relaxed text-slate-tint">
                     We use these details only to reply to you.
                   </p>
                   <button
                     type="submit"
-                    className="group inline-flex min-h-11 items-center gap-2 border border-amber bg-amber px-6 font-mono text-[13px] font-semibold uppercase tracking-[0.06em] text-ink transition-colors hover:bg-amber-hover active:translate-y-px"
+                    className="group inline-flex min-h-11 items-center gap-2 border border-signal bg-signal px-6 font-mono text-[13px] font-semibold uppercase tracking-[0.06em] text-ink transition-colors hover:bg-signal-hover active:translate-y-px"
                   >
                     Let's Explore
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -1315,10 +1330,10 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
           </div>
         </div>
 
-        <div className="mt-16 grid gap-6 border-t border-ink-2 pt-6 font-mono text-[11px] text-slate-tint md:grid-cols-12">
-          <div className="flex items-center gap-2.5 md:col-span-4">
-            <LogoMark className="h-6 w-6" />
-            <span className="display font-sans text-base text-paper">DxMIP</span>
+        <div className="mt-16 grid gap-6 border-t border-ink-3 pt-6 font-mono text-[11px] text-slate-tint md:grid-cols-12">
+          <div className="flex flex-col gap-3 md:col-span-4">
+            <Logo reversed size="sm" />
+            <span className="tracking-[0.12em] text-slate-tint uppercase">Devslate Manufacturing Intelligence Platform</span>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-1 md:col-span-5">
             <dt>DOC</dt>
@@ -1343,7 +1358,7 @@ export default function App() {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-amber focus:px-4 focus:py-2 focus:font-mono focus:text-sm"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-signal focus:px-4 focus:py-2 focus:font-mono focus:text-sm"
       >
         Skip to content
       </a>

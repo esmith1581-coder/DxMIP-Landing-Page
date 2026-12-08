@@ -5,19 +5,19 @@ colors:
   paper: "#F8FAFC"
   sheet: "#FFFFFF"
   hairline: "#CBD5E1"
-  grid-minor: "#E2E8F0"
-  ink: "#0F172A"
-  ink-2: "#334155"
-  ink-3: "#475569"
-  blueprint: "#0284C7"
-  blueprint-text: "#0369A1"
-  blueprint-tint: "#E0F2FE"
-  amber: "#F59E0B"
-  amber-deep: "#B45309"
-  footer-ink: "#0F172A"
+  grid-minor: "#E5E7EB"
+  ink: "#0F2D3D"        # Deep Navy (brand primary)
+  ink-2: "#1F2937"      # Charcoal (body text)
+  ink-3: "#29475A"      # Slate Navy (secondary)
+  blueprint: "#12C6CB"  # Teal (paths, active states)
+  blueprint-text: "#0B7377"
+  blueprint-tint: "#E3F7F8"
+  signal: "#12C6CB"     # Teal (primary action, path markers)
+  slate-tint: "#A9BCC8"
+  field-dark: "#64869A"
 typography:
-  display: "Archivo Variable, wdth 112, wght 800"
-  body: "Archivo Variable, wdth 100, wght 400"
+  display: "Inter Variable, wght 800, tracking -0.035em"
+  body: "Inter Variable, wght 400"
   mono: "JetBrains Mono Variable"
 ---
 
@@ -25,17 +25,19 @@ typography:
 
 <!-- impeccable:design-map -->
 Name: DxMIP
-Colors: paper #F8FAFC, sheet #FFFFFF, hairline #CBD5E1, grid-minor #E2E8F0, ink #0F172A, ink-2 #334155, ink-3 #475569, blueprint #0284C7, blueprint-text #0369A1, blueprint-tint #E0F2FE, amber #F59E0B, amber-deep #B45309, footer-ink #0F172A
+Brand guide: DxMIP brand identity (Devslate Manufacturing Intelligence Platform). Logo assets in public/brand/ (full colour and reversed); never redraw the logo.
+Colors: Deep Navy #0F2D3D, Slate Navy #29475A, Teal #12C6CB, Charcoal #1F2937, Light Gray #E5E7EB; teal text uses #0B7377 for contrast.
+Type: Inter (brand), JetBrains Mono for drawing annotations.
 North Star: "The Issued Drawing"
 Rules:
-- The Signal Rule. Amber marks exactly one primary action per viewport plus the animated markers in the architecture drawing.
-- The No-Grey-On-Colour Rule. On the dark footer, secondary text is tinted slate (#94A3B8), never a neutral grey.
+- The Signal Rule. Teal fill marks exactly one primary action per viewport plus the animated markers in the architecture drawing. Text on teal is Deep Navy.
+- The No-Grey-On-Colour Rule. On Deep Navy, secondary text is #A9BCC8 and form-field borders #64869A (3:1), never a neutral grey.
 - The Measurement Rule. Mono is reserved for things that are designated or typed: section numbers, IDs, component designations, control labels.
 - The Flat Drawing Rule. A drawing has no shadows.
 Don't:
 - Don't use border radius, drop shadows, gradients or glass.
 - Don't set prose in mono or use mono as decoration.
-- Don't put amber text on paper.
+- Don't put bright teal (#12C6CB) text on paper (2.1:1); use #0B7377.
 - Don't invent customers, logos, testimonials, prices, metrics or certifications.
 Do:
 - Do lead with the reader's business question; keep specifications secondary.
