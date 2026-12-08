@@ -8,21 +8,23 @@ import {
 } from 'react'
 import {
   ArrowRight,
-  Blocks,
   Calculator,
-  CalendarRange,
   ChevronDown,
   ClipboardCheck,
   FileText,
-  Gauge,
-  Layers,
   Menu,
   MessagesSquare,
-  Receipt,
+  QrCode,
   Scale,
-  SlidersHorizontal,
+  ShieldCheck,
   X,
 } from 'lucide-react'
+
+/*
+ * Content rule for this page: describe only what the DxMIP application
+ * repository actually implements. See PRODUCT.md and
+ * docs/ARCHITECTURE-EVIDENCE.md before adding a claim.
+ */
 
 /* ------------------------------------------------------------------ */
 /* Primitives                                                          */
@@ -129,12 +131,11 @@ function SectionHead({
 /** Conversation topics. Shared by the challenge cards and the enquiry form so a card can pre-select its topic. */
 const TOPICS = [
   'ERP limitations',
-  'Quoting and estimation',
-  'Pricing decisions',
-  'Production planning',
-  'Capacity planning',
-  'Quality management',
+  'Quoting from drawings',
+  'Pricing',
   'Business rules',
+  'Quality inspection',
+  'Production tracking',
   'Fragmented information',
   'Something else',
 ] as const
@@ -151,8 +152,8 @@ const YEAR = new Date().getFullYear()
 
 const NAV = [
   { label: 'Challenges', href: '#challenges' },
+  { label: 'Drawing to Quote', href: '#drawing-to-quote' },
   { label: 'Capabilities', href: '#capabilities' },
-  { label: 'Use Cases', href: '#use-cases' },
   { label: 'Architecture', href: '#architecture' },
 ]
 
@@ -238,21 +239,35 @@ function SpecBar() {
  * repository. See docs/ARCHITECTURE-EVIDENCE.md before changing content.
  */
 
-type ViewKey = 'extend' | 'quote' | 'rules'
-type PathKey = 'erp' | 'files' | 'apps' | 'adapt' | 'busL' | 'busR' | 'quote' | 'rules' | 'spokes' | 'approve'
-type NodeKey = 'erp' | 'files' | 'apps' | 'adapt' | 'quote' | 'rules' | 'spokes' | 'approve'
+type ViewKey = 'quote' | 'floor' | 'rules'
+type PathKey =
+  | 'drawings'
+  | 'prices'
+  | 'floor'
+  | 'review'
+  | 'busL'
+  | 'busR'
+  | 'quote'
+  | 'rules'
+  | 'ops'
+  | 'quoteApprove'
+  | 'rulesApprove'
+  | 'opsApprove'
+type NodeKey = 'drawings' | 'prices' | 'floor' | 'review' | 'quote' | 'rules' | 'ops' | 'approve'
 
 const PATHS: Record<PathKey, string> = {
-  erp: 'M120 136 V180 H260 V222',
-  files: 'M300 136 V222',
-  apps: 'M480 136 V180 H340 V222',
-  adapt: 'M300 294 V398',
+  drawings: 'M120 136 V180 H260 V222',
+  prices: 'M300 136 V222',
+  floor: 'M480 136 V180 H340 V222',
+  review: 'M300 294 V398',
   busL: 'M300 398 H120',
   busR: 'M300 398 H480',
   quote: 'M120 398 V428',
   rules: 'M300 398 V428',
-  spokes: 'M480 398 V428',
-  approve: 'M300 484 V530',
+  ops: 'M480 398 V428',
+  quoteApprove: 'M120 484 V550 H200',
+  rulesApprove: 'M300 484 V530',
+  opsApprove: 'M480 484 V550 H400',
 }
 
 const VIEWS: Record<
@@ -266,29 +281,29 @@ const VIEWS: Record<
     note: string
   }
 > = {
-  extend: {
-    label: 'Extend Your ERP',
-    paths: ['erp', 'files', 'apps', 'adapt', 'busL', 'busR', 'quote', 'spokes'],
-    reverse: [],
-    nodes: ['erp', 'files', 'apps', 'adapt', 'quote', 'spokes'],
-    route: 'ERP · FILES · SYSTEMS -> ADAPTERS -> HUB -> SPOKES',
-    note: 'Your existing systems stay in place. Replaceable adapters map their data into canonical facts for DxMIP, and each service commits its change and its outgoing event together through a transactional outbox.',
-  },
   quote: {
-    label: 'Quote · Price · Rules',
-    paths: ['quote', 'busL', 'rules', 'approve'],
-    reverse: ['quote', 'busL'],
-    nodes: ['quote', 'rules', 'approve'],
-    route: 'QUOTE ENGINE + PRICE ENGINE -> RULES ENGINE -> APPROVAL',
-    note: 'The Quote Engine prices each draft through its Price Engine against versioned price lists, rates and pricing sets, applies your published pricing rules, and holds every calculated revision for approval with its evidence.',
+    label: 'Drawing to Quote',
+    paths: ['drawings', 'prices', 'review', 'busL', 'quote', 'rules', 'quoteApprove'],
+    reverse: ['rules'],
+    nodes: ['drawings', 'prices', 'review', 'quote', 'rules', 'approve'],
+    route: 'PDF -> AI READING -> PARTS REVIEW -> QUOTE + PRICE -> RULES -> APPROVAL',
+    note: 'An AI model reads the drawing into a parts list. An estimator confirms every part against your catalogue, the Price Engine prices it from your price lists and pricing set, your published discount rules apply, and a person approves the revision.',
+  },
+  floor: {
+    label: 'Shop Floor',
+    paths: ['floor', 'review', 'busR', 'ops', 'opsApprove'],
+    reverse: [],
+    nodes: ['floor', 'review', 'ops', 'approve'],
+    route: 'QR SCAN · PHOTO -> CONFIRM -> PRODUCTION · QUALITY -> APPROVAL · AUDIT',
+    note: 'Operators scan a printed QR label on a phone and confirm each start and completion. Inspection photos produce findings against your criteria, and a manager records the final decision. Every step lands in the audit trail.',
   },
   rules: {
     label: 'Shared Rules',
-    paths: ['rules', 'busL', 'busR', 'quote', 'spokes', 'approve'],
+    paths: ['rules', 'busL', 'busR', 'quote', 'ops', 'rulesApprove'],
     reverse: ['rules'],
-    nodes: ['rules', 'quote', 'spokes', 'approve'],
-    route: 'RULES ENGINE -> QUOTING · QUALITY · PLANNING · APPROVALS',
-    note: 'Your business rules are defined once, versioned and published with approval, then applied wherever they are needed. Every evaluation records the exact rule version that produced the outcome.',
+    nodes: ['rules', 'quote', 'ops', 'approve'],
+    route: 'RULES ENGINE -> QUOTES · INSPECTION CRITERIA · APPROVAL WORKFLOWS',
+    note: 'Rules are drafted, tested against sample facts and published by an approver as immutable versions. Quotes record the exact rule version applied. Inspection criteria and approval workflows use the same evaluator.',
   },
 }
 
@@ -364,7 +379,7 @@ function FrameLabel({ x, y, children }: { x: number; y: number; children: string
 }
 
 function Schematic() {
-  const [view, setView] = useState<ViewKey>('extend')
+  const [view, setView] = useState<ViewKey>('quote')
   const tabsId = useId()
   const active = VIEWS[view]
   const isLive = (p: PathKey) => active.paths.includes(p)
@@ -386,7 +401,7 @@ function Schematic() {
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-blueprint-text">
           // 01_ARCHITECTURE
         </p>
-        <p className="font-mono text-[11px] text-ink-3">DWG DX-001 · REV D</p>
+        <p className="font-mono text-[11px] text-ink-3">DWG DX-001 · REV E</p>
       </div>
 
       <div role="tablist" aria-label="Architecture view" className="grid grid-cols-3 border-b border-hairline">
@@ -427,40 +442,40 @@ function Schematic() {
           role="img"
           aria-label={`DxMIP architecture, ${active.label}: ${active.route}`}
         >
-          {/* Existing enterprise frame */}
+          {/* Inputs frame */}
           <rect x="20.5" y="40.5" width="559" height="112" fill="none" stroke="#0F172A" strokeWidth="1" />
           <FrameLabel x={20} y={40}>
-            YOUR EXISTING ENTERPRISE
+            WHAT COMES IN
           </FrameLabel>
-          <SchematicNode x={40} y={80} w={160} h={56} title="ERP" sub="SYSTEM OF RECORD" active={isNode('erp')} />
+          <SchematicNode x={40} y={80} w={160} h={56} title="Drawings" sub="PDF · RFQ" active={isNode('drawings')} />
           <SchematicNode
             x={220}
             y={80}
             w={160}
             h={56}
-            title="Spreadsheets"
-            sub="PRICE LISTS · FILES"
-            active={isNode('files')}
+            title="Price Lists"
+            sub="CSV · RATE TABLES"
+            active={isNode('prices')}
           />
           <SchematicNode
             x={400}
             y={80}
             w={160}
             h={56}
-            title="Other Systems"
-            sub="EXISTING APPLICATIONS"
-            active={isNode('apps')}
+            title="Shop Floor"
+            sub="QR SCANS · PHOTOS"
+            active={isNode('floor')}
           />
 
-          {/* Connector & adaptation layer */}
+          {/* Capture & review */}
           <SchematicNode
             x={180}
             y={222}
             w={240}
             h={72}
-            title="CONNECTOR & ADAPTATION"
-            sub="MAPPINGS · CANONICAL FACTS"
-            active={isNode('adapt')}
+            title="CAPTURE & REVIEW"
+            sub="AI-ASSISTED · PERSON CONFIRMS"
+            active={isNode('review')}
           />
           {/* dimension line */}
           <g stroke="#475569" strokeWidth="1">
@@ -469,16 +484,16 @@ function Schematic() {
             <line x1="462.5" y1="222" x2="462.5" y2="294" />
           </g>
           <text x="472" y="256" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fill="#475569">
-            REPLACEABLE
+            NOTHING COMMITS
           </text>
           <text x="472" y="270" fontFamily="'JetBrains Mono Variable', monospace" fontSize="10" fill="#475569">
-            ADAPTERS
+            UNCONFIRMED
           </text>
 
           {/* Hub frame */}
           <rect x="20.5" y="350.5" width="559" height="239" fill="none" stroke="#0F172A" strokeWidth="1" />
           <FrameLabel x={20} y={350}>
-            DxMIP HUB & DOMAIN SPOKES
+            DxMIP HUB & MODULES
           </FrameLabel>
           <text x="40" y="388" fontFamily="'JetBrains Mono Variable', monospace" fontSize="9.5" fill="#475569">
             EVENTBUS · OUTBOX
@@ -498,7 +513,7 @@ function Schematic() {
             w={160}
             h={56}
             title="Rules Engine"
-            sub="TENANT-DEFINED RULES"
+            sub="VERSIONED · APPROVED"
             active={isNode('rules')}
           />
           <SchematicNode
@@ -506,9 +521,9 @@ function Schematic() {
             y={428}
             w={160}
             h={56}
-            title="Domain Spokes"
-            sub="QUALITY · PLANNING"
-            active={isNode('spokes')}
+            title="Quality · Production"
+            sub="INSPECTION · TRACKING"
+            active={isNode('ops')}
           />
           <SchematicNode
             x={200}
@@ -592,10 +607,10 @@ function Schematic() {
   )
 }
 
-const PROMISE = [
-  { label: 'Capability', value: 'More' },
-  { label: 'Cost', value: 'Lower' },
-  { label: 'Disruption', value: 'Less' },
+const HERO_FACTS = [
+  { label: 'In', value: 'Drawing PDF' },
+  { label: 'Out', value: 'Approved proposal' },
+  { label: 'Trail', value: 'Every decision' },
 ]
 
 function Hero() {
@@ -611,26 +626,28 @@ function Hero() {
             Extend. Don't Replace.
           </h1>
           <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-ink-2">
-            Your business shouldn't be limited by your software. DxMIP extends the ERP and enterprise systems you already
-            run with the capabilities they're missing, without the cost, complexity and disruption of replacing them or
-            customizing them extensively.
+            DxMIP runs alongside your ERP and handles the work it was never built for: turning customer drawings into
+            priced, approved quotes, applying your own pricing rules, recording quality inspections and tracking orders
+            across the shop floor.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="#explore">{PRIMARY_CTA}</ButtonLink>
-            <ButtonLink href="#challenges" variant="secondary">
-              Recognize the problem?
+            <ButtonLink href="#drawing-to-quote" variant="secondary">
+              See drawing to quote
             </ButtonLink>
           </div>
           <p className="mt-3 text-sm text-ink-3">{CTA_SUPPORT}</p>
 
           <dl className="mt-12 grid grid-cols-3 gap-px border border-hairline bg-hairline">
-            {PROMISE.map((k) => (
+            {HERO_FACTS.map((k) => (
               <div key={k.label} className="bg-sheet px-4 py-4">
                 <dt className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-ink-3">
                   {k.label}
                 </dt>
-                <dd className="display mt-2 text-[22px] leading-none text-ink">{k.value}</dd>
+                <dd className="mt-2 text-[17px] font-bold leading-tight text-ink" style={{ fontVariationSettings: "'wdth' 108" }}>
+                  {k.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -645,32 +662,32 @@ function Hero() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. What DxMIP reduces reliance on                                   */
+/* 3. What's built                                                     */
 /* ------------------------------------------------------------------ */
 
-const WORKAROUNDS = [
-  { name: 'Spreadsheets', kind: 'WORKAROUND' },
-  { name: 'Manual workarounds', kind: 'WORKAROUND' },
-  { name: 'Disconnected apps', kind: 'SILO' },
-  { name: 'Tribal knowledge', kind: 'RISK' },
-  { name: 'Fragmented information', kind: 'SILO' },
-  { name: 'Costly ERP customization', kind: 'DEPENDENCY' },
+const BUILT = [
+  { name: 'Drawing to quote', kind: 'QUOTING' },
+  { name: 'Price lists & pricing sets', kind: 'PRICING' },
+  { name: 'Rule sets', kind: 'RULES' },
+  { name: 'Quality inspection', kind: 'QUALITY' },
+  { name: 'QR production tracking', kind: 'PRODUCTION' },
+  { name: 'Audit trail', kind: 'PLATFORM' },
 ]
 
-function ReducesStrip() {
+function BuiltStrip() {
   return (
-    <section aria-label="What DxMIP reduces reliance on" className="border-b border-hairline bg-sheet">
+    <section aria-label="What DxMIP does today" className="border-b border-hairline bg-sheet">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
         <div className="grid border-x border-hairline lg:grid-cols-[220px_1fr]">
           <div className="flex items-center border-b border-hairline px-4 py-4 lg:border-r lg:border-b-0">
             <p className="font-mono text-[11px] font-semibold uppercase leading-relaxed tracking-[0.08em] text-ink-2">
-              Less reliance on
+              In the platform
               <br />
-              <span className="text-blueprint-text">more on your own rules</span>
+              <span className="text-blueprint-text">working software, not slides</span>
             </p>
           </div>
           <ul className="grid grid-cols-2 gap-px bg-hairline sm:grid-cols-3 lg:grid-cols-6">
-            {WORKAROUNDS.map((p) => (
+            {BUILT.map((p) => (
               <li
                 key={p.name}
                 className="flex flex-col justify-center gap-1 bg-sheet px-4 py-5 transition-colors hover:bg-blueprint-tint"
@@ -695,62 +712,50 @@ function ReducesStrip() {
 /* 4. Business challenges: engagement questions                        */
 /* ------------------------------------------------------------------ */
 
-const CHALLENGES: { topic: Exclude<Topic, ''>; label: string; questions: string[] }[] = [
+const CHALLENGES: { topic: Exclude<Topic, ''>; label: string; question: string }[] = [
   {
     topic: 'ERP limitations',
     label: 'ERP limitations',
-    questions: [
+    question:
       'Do you need more from your existing ERP without the expense of replacing or extensively customizing it?',
-    ],
   },
   {
-    topic: 'Quoting and estimation',
+    topic: 'Quoting from drawings',
     label: 'Quoting',
-    questions: ['Is responding to quote requests a pain point for your business?'],
+    question: 'Is responding to quote requests a pain point for your business?',
   },
   {
-    topic: 'Pricing decisions',
+    topic: 'Pricing',
     label: 'Pricing',
-    questions: [
+    question:
       'Are your pricing decisions dependent on complex spreadsheets, manual calculations and individual expertise?',
-    ],
-  },
-  {
-    topic: 'Production planning',
-    label: 'Production planning',
-    questions: [
-      'How easily can you gain visibility into your production plans, make changes and understand their impact?',
-      'How many spreadsheets, applications and conversations does it take to make a single production planning decision?',
-    ],
-  },
-  {
-    topic: 'Capacity planning',
-    label: 'Capacity planning',
-    questions: ['Can you quickly identify available production capacity, resource constraints and potential bottlenecks?'],
-  },
-  {
-    topic: 'Quality management',
-    label: 'Quality management',
-    questions: ['How easily can you identify recurring quality issues and consistently apply corrective actions?'],
   },
   {
     topic: 'Business rules',
     label: 'Business rules',
-    questions: ['Is critical business logic buried in spreadsheets, documentation or the heads of key employees?'],
+    question: 'Is critical business logic buried in spreadsheets, documentation or the heads of key employees?',
+  },
+  {
+    topic: 'Quality inspection',
+    label: 'Quality',
+    question: 'How easily can you identify recurring quality issues and consistently apply corrective actions?',
+  },
+  {
+    topic: 'Production tracking',
+    label: 'Production',
+    question: 'Can you see where each order is on the shop floor without walking out to check?',
   },
   {
     topic: 'Fragmented information',
     label: 'Fragmented information',
-    questions: [
+    question:
       'How much time does your team spend gathering information from disconnected systems before making business decisions?',
-    ],
   },
   {
     topic: 'Something else',
     label: 'Everything else',
-    questions: [
+    question:
       'What business processes are you managing outside your ERP because your existing systems cannot adequately support them?',
-    ],
   },
 ]
 
@@ -761,15 +766,15 @@ function Challenges({ onPick }: { onPick: (t: Topic) => void }) {
         <SectionHead
           id="challenges-title"
           tag="// 02_CHALLENGES"
-          title="Capability gaps rarely announce themselves as a software problem."
-          lede="They show up as slow quotes, spreadsheet-driven decisions and processes that live outside the ERP. If one of these questions sounds familiar, it's worth a conversation."
+          title="Your business shouldn't be limited by your software."
+          lede="If one of these questions sounds familiar, it's worth a conversation."
         />
-        <ul className="relative mt-12 grid gap-px border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-3">
+        <ul className="relative mt-12 grid gap-px border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-4">
           <Crosshairs />
-          {CHALLENGES.map(({ topic, label, questions }, i) => (
+          {CHALLENGES.map(({ topic, label, question }, i) => (
             <li
               key={topic}
-              className="group relative flex flex-col bg-paper p-6 transition-colors duration-200 hover:bg-sheet lg:p-8"
+              className="group relative flex flex-col bg-paper p-6 transition-colors duration-200 hover:bg-sheet"
             >
               <div className="flex items-center justify-between gap-4">
                 <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-blueprint-text">
@@ -779,17 +784,12 @@ function Challenges({ onPick }: { onPick: (t: Topic) => void }) {
                   {label}
                 </span>
               </div>
-              <div className="mt-6 space-y-4">
-                {questions.map((q) => (
-                  <h3
-                    key={q}
-                    className="max-w-[34ch] text-[17px] font-bold leading-snug tracking-[-0.01em] text-ink"
-                    style={{ fontVariationSettings: "'wdth' 106" }}
-                  >
-                    {q}
-                  </h3>
-                ))}
-              </div>
+              <h3
+                className="mt-6 text-[17px] font-bold leading-snug tracking-[-0.01em] text-ink"
+                style={{ fontVariationSettings: "'wdth' 106" }}
+              >
+                {question}
+              </h3>
               <p className="mt-auto pt-8">
                 <a
                   href="#explore"
@@ -812,58 +812,156 @@ function Challenges({ onPick }: { onPick: (t: Topic) => void }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* 5. Established capabilities                                         */
+/* 5. Drawing to quote: the flagship workflow, step by step            */
 /* ------------------------------------------------------------------ */
 
-const RULE_APPLICATIONS = [
-  'Quoting and discounts',
-  'Pricing decisions',
-  'Quality criteria',
-  'Production and capacity planning',
-  'Approvals',
-  'Your own use cases',
+const QUOTE_STEPS = [
+  {
+    step: '01',
+    who: 'ESTIMATOR',
+    title: 'Upload the drawing',
+    body: 'Submit the customer’s PDF with the quote context: customer, market, segment and pricing set.',
+  },
+  {
+    step: '02',
+    who: 'AI MODEL',
+    title: 'Read it into a parts list',
+    body: 'A versioned interpretation profile (cabinet drawings today) turns the drawing into parts with drawing references and catalogue suggestions. Conflicts, unstated specifications, customer questions and exclusions are flagged for review.',
+  },
+  {
+    step: '03',
+    who: 'ESTIMATOR',
+    title: 'Check every part',
+    body: 'Review beside the source PDF: correct quantities, convert units, replace wrong catalogue matches, add missing parts and confirm each line. Then attest the list is complete.',
+  },
+  {
+    step: '04',
+    who: 'PRICE + RULES ENGINES',
+    title: 'Price it your way',
+    body: 'Lines are priced from your catalogue, rate tables and pricing set, including margin, coefficients, rounding, minimum charge and VAT. Your published discount rules apply, and the breakdown names the rule version used.',
+  },
+  {
+    step: '05',
+    who: 'APPROVER',
+    title: 'Approve the revision',
+    body: 'Approval is blocked while prices are missing, the review is unattested or the customer is unnamed. The approver records a rationale against that exact revision.',
+  },
+  {
+    step: '06',
+    who: 'CUSTOMER',
+    title: 'Send the proposal',
+    body: 'Download the customer-facing proposal for the approved revision, ready to print or save as PDF.',
+  },
 ]
+
+function DrawingToQuote() {
+  return (
+    <section
+      id="drawing-to-quote"
+      aria-labelledby="dtq-title"
+      className="blueprint-grid scroll-mt-16 border-b border-hairline"
+    >
+      <div className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-24">
+        <SectionHead
+          id="dtq-title"
+          tag="// 03_DRAWING_TO_QUOTE"
+          title="From customer drawing to approved proposal."
+          lede="The quoting workflow in DxMIP today. AI does the reading; your estimators and approvers make every decision that counts."
+        />
+        <ol className="relative mt-12 grid gap-px border border-ink bg-hairline md:grid-cols-2 lg:grid-cols-3">
+          <Crosshairs />
+          {QUOTE_STEPS.map((s) => (
+            <li key={s.step} className="flex flex-col bg-sheet p-6 lg:p-8">
+              <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-hairline pb-3">
+                <span className="figure text-[28px] font-semibold leading-none text-blueprint-text">{s.step}</span>
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">
+                  {s.who}
+                </span>
+              </div>
+              <h3
+                className="mt-5 text-lg font-bold leading-tight tracking-[-0.01em] text-ink"
+                style={{ fontVariationSettings: "'wdth' 110" }}
+              >
+                {s.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-3">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-8 grid gap-6 border-t border-hairline pt-6 text-[15px] leading-relaxed text-ink-2 md:grid-cols-2">
+          <p>
+            Totals stay marked provisional until the parts list is attested. If a drawing can't be read, the estimator
+            enters the parts manually from the same PDF and carries on.
+          </p>
+          <p>
+            Every quote keeps its revision history. Saved revisions keep the prices they were calculated with, and a
+            price-list import only reaches a saved quote when the estimator chooses to refresh it.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Capabilities                                                     */
+/* ------------------------------------------------------------------ */
 
 const CAPABILITIES = [
   {
     id: 'CAP_01',
     icon: FileText,
     title: 'Quote Engine',
-    body: 'Streamline complex quoting and estimation, and reduce the effort it takes to respond to customer quote requests.',
+    body: 'Drawing intake, AI-assisted parts lists, estimator review, quote revisions, approvals and customer proposals in one workflow.',
     spec: 'QUOTE ENGINE ⊃ PRICE ENGINE + RULES ENGINE',
   },
   {
     id: 'CAP_02',
     icon: Calculator,
     title: 'Price Engine',
-    body: 'Structured pricing logic in place of manual calculations and complex spreadsheets, so prices are consistent and explainable.',
-    spec: 'SUBSYSTEM OF THE QUOTE ENGINE',
+    body: 'A versioned catalogue, rate tables and pricing sets replace the pricing spreadsheet. Import a price list as CSV: every row is validated and previewed before anything changes.',
+    spec: 'CATALOGUE · RATE TABLES · PRICING SETS',
   },
   {
     id: 'CAP_04',
-    icon: Layers,
-    title: 'ERP-adjacent augmentation',
-    body: 'DxMIP works alongside your existing enterprise infrastructure. It adds the capability you need without asking you to replace what already works.',
-    spec: 'EXTEND · PRESERVE · COMPLEMENT',
+    icon: ClipboardCheck,
+    title: 'Quality Inspection',
+    body: 'Capture inspection photos, record findings against your inspection criteria and thresholds, get a GO, review or NO-GO recommendation, and have a manager record the final disposition.',
+    spec: 'PHOTO -> FINDINGS -> RECOMMENDATION -> DECISION',
   },
   {
     id: 'CAP_05',
-    icon: SlidersHorizontal,
-    title: 'Configurability',
-    body: "Address your specific operational requirements, instead of adapting your business to the limits of software that wasn't built for it.",
-    spec: 'YOUR PROCESS · YOUR RULES',
+    icon: QrCode,
+    title: 'Production Tracking',
+    body: 'Create orders with ordered operations and print QR labels. Operators scan on a phone and confirm each start and completion, and the office sees status and history update.',
+    spec: 'LABEL -> SCAN -> CONFIRM -> STATUS',
   },
+]
+
+const RULE_APPLICATIONS = [
+  'Quote discounts by market and customer segment',
+  'Inspection criteria and thresholds',
+  'Decision steps in approval workflows',
+]
+
+const CONTROLS = [
+  { title: 'People confirm', body: 'AI suggestions and scans never change a quote or an order on their own.' },
+  { title: 'Everything versioned', body: 'Rules, prices, pricing sets and quotes keep their full revision history.' },
+  { title: 'Full audit trail', body: 'Each change records who made it, when, and the request it belongs to.' },
+  { title: 'Single sign-on and roles', body: 'Permissions are checked on the server for every action.' },
+  { title: 'Tenant isolation', body: 'Each company’s data is separated down to the database row.' },
+  { title: 'Modules per tenant', body: 'Switch each module on for the businesses that need it.' },
 ]
 
 function Capabilities() {
   return (
-    <section id="capabilities" aria-labelledby="capabilities-title" className="blueprint-grid border-b border-hairline">
+    <section id="capabilities" aria-labelledby="capabilities-title" className="border-b border-hairline">
       <div className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-24">
         <SectionHead
           id="capabilities-title"
-          tag="// 03_CAPABILITIES"
+          tag="// 04_CAPABILITIES"
           title="More capability, built around your rules."
-          lede="Established capabilities that sit alongside your ERP. The Rules Engine is the thread that runs through all of them."
+          lede="What the platform does today. The Rules Engine is the thread that runs through it."
         />
         <ul className="relative mt-12 grid gap-px border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-3">
           <Crosshairs />
@@ -888,12 +986,12 @@ function Capabilities() {
               Rules Engine
             </h3>
             <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-ink-3">
-              Define the business rules that reflect how your organization actually works, and apply them consistently.
-              Rules are versioned and published with approval, and every decision records the rule version behind it.
+              Your business logic, out of spreadsheets and people's heads. Draft a rule in the browser, test it against
+              sample facts, and publish it once an approver signs it off. Published versions never change, so every
+              decision can be traced to the rule that made it.
             </p>
             <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-ink-3">
-              The Rules Engine supports the Quote Engine, but it isn't limited to quoting. The same tenant-defined logic
-              applies across your other use cases.
+              It supports the Quote Engine, but it isn't limited to quoting.
             </p>
             <p className="mt-8 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-2">
               Where your rules apply
@@ -914,7 +1012,46 @@ function Capabilities() {
           {CAPABILITIES.slice(2).map((c) => (
             <CapabilityCard key={c.id} {...c} />
           ))}
+
+          {/* Platform controls, full width. */}
+          <li className="relative bg-paper p-6 md:col-span-2 lg:col-span-3 lg:p-8">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-blueprint-text">CAP_06</span>
+              <ShieldCheck className="h-5 w-5 text-ink" strokeWidth={1.5} aria-hidden />
+            </div>
+            <h3
+              className="mt-6 text-lg font-bold leading-tight tracking-[-0.01em] text-ink"
+              style={{ fontVariationSettings: "'wdth' 110" }}
+            >
+              Built-in controls
+            </h3>
+            <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+              {CONTROLS.map((c) => (
+                <div key={c.title} className="border-t border-dashed border-hairline pt-3">
+                  <dt className="text-[15px] font-semibold text-ink">{c.title}</dt>
+                  <dd className="mt-1 text-[15px] leading-relaxed text-ink-3">{c.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
         </ul>
+
+        <div className="relative mt-8 grid items-center gap-6 border border-ink bg-sheet p-6 sm:p-8 lg:grid-cols-12">
+          <Crosshairs />
+          <div className="lg:col-span-8">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-blueprint-text">
+              Something else outside your ERP?
+            </p>
+            <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-ink-2">
+              If your team runs a process on spreadsheets because your systems can't support it, tell us about it.
+            </p>
+          </div>
+          <div className="lg:col-span-4 lg:justify-self-end">
+            <ButtonLink href="#explore" variant="secondary">
+              Tell us about yours
+            </ButtonLink>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -944,276 +1081,7 @@ function CapabilityCard({ id, icon: Icon, title, body, spec }: (typeof CAPABILIT
 }
 
 /* ------------------------------------------------------------------ */
-/* 6. Business use cases                                               */
-/* ------------------------------------------------------------------ */
-
-const USE_CASES = [
-  {
-    id: 'UC_01',
-    icon: Receipt,
-    title: 'Quoting and estimation',
-    body: 'Respond to quote requests faster and more consistently, with estimates built on your own pricing and rules rather than one person’s spreadsheet.',
-    spec: 'QUOTE ENGINE · PRICE ENGINE · RULES ENGINE',
-  },
-  {
-    id: 'UC_02',
-    icon: Calculator,
-    title: 'Pricing and commercial decisions',
-    body: 'Make pricing decisions with structured logic your commercial team can see, reuse and trust, instead of manual calculations and individual expertise.',
-    spec: 'PRICE ENGINE · RULES ENGINE',
-  },
-  {
-    id: 'UC_03',
-    icon: ClipboardCheck,
-    title: 'Quality management',
-    body: 'Spot recurring quality issues and apply your corrective actions consistently, with the criteria and approvals your quality team defines.',
-    spec: 'RULES ENGINE · APPROVALS',
-  },
-  {
-    id: 'UC_04',
-    icon: CalendarRange,
-    title: 'Production planning',
-    body: 'See your production plan clearly, make changes with confidence and understand their impact, without chasing spreadsheets and conversations.',
-    spec: 'RULES ENGINE · APPROVALS',
-  },
-  {
-    id: 'UC_05',
-    icon: Gauge,
-    title: 'Capacity planning',
-    body: 'Identify available capacity, resource constraints and potential bottlenecks quickly enough to act on them.',
-    spec: 'RULES ENGINE · YOUR CONSTRAINTS',
-  },
-  {
-    id: 'UC_06',
-    icon: Blocks,
-    title: 'Your business rules and decisions',
-    body: 'Take the logic out of spreadsheets, documents and people’s heads, and apply it consistently wherever the business makes that decision.',
-    spec: 'RULES ENGINE · ANY USE CASE',
-  },
-]
-
-function UseCases() {
-  return (
-    <section id="use-cases" aria-labelledby="use-cases-title" className="border-b border-hairline">
-      <div className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-24">
-        <SectionHead
-          id="use-cases-title"
-          tag="// 04_USE_CASES"
-          title="One platform. Many of the decisions your ERP leaves to you."
-          lede="DxMIP is not a quoting tool. The same capabilities and the same rules support decisions across commercial, planning and quality teams."
-        />
-        <ul className="relative mt-12 grid gap-px border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-3">
-          <Crosshairs />
-          {USE_CASES.map(({ id, icon: Icon, title, body, spec }) => (
-            <li
-              key={id}
-              className="group relative flex flex-col bg-paper p-6 transition-colors duration-200 hover:bg-sheet lg:p-8"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-blueprint-text">{id}</span>
-                <Icon className="h-5 w-5 text-ink" strokeWidth={1.5} aria-hidden />
-              </div>
-              <h3
-                className="mt-8 text-lg font-bold leading-tight tracking-[-0.01em] text-ink"
-                style={{ fontVariationSettings: "'wdth' 110" }}
-              >
-                {title}
-              </h3>
-              <p className="mt-3 max-w-[44ch] text-[15px] leading-relaxed text-ink-3">{body}</p>
-              <p className="mt-auto pt-8">
-                <code className="block overflow-x-auto whitespace-nowrap border-t border-dashed border-hairline pt-3 font-mono text-[11px] text-ink-2">
-                  {spec}
-                </code>
-              </p>
-            </li>
-          ))}
-        </ul>
-
-        <div className="relative mt-8 grid items-center gap-6 border border-ink bg-sheet p-6 sm:p-8 lg:grid-cols-12">
-          <Crosshairs />
-          <div className="lg:col-span-8">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-blueprint-text">
-              Not on the list?
-            </p>
-            <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-ink-2">
-              If your team manages a process outside the ERP because your systems can't support it, tell us about it.
-              These six are common starting points, not the limit of what DxMIP can do.
-            </p>
-          </div>
-          <div className="lg:col-span-4 lg:justify-self-end">
-            <ButtonLink href="#explore" variant="secondary">
-              Tell us about yours
-            </ButtonLink>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/* 7. Options: extend vs the alternatives                              */
-/* ------------------------------------------------------------------ */
-
-type OptionKey = 'replace' | 'customize' | 'workaround'
-
-const OPTIONS: Record<OptionKey, { label: string; title: string }> = {
-  replace: { label: 'Replace the ERP', title: 'Replace the ERP' },
-  customize: { label: 'Customize it', title: 'Customize the ERP extensively' },
-  workaround: { label: 'Work around it', title: 'Spreadsheets and workarounds' },
-}
-
-const OPTION_ROWS: ({ spec: string; dxmip: string } & Record<OptionKey, string>)[] = [
-  {
-    spec: 'Cost',
-    replace: 'A major enterprise software investment',
-    customize: 'Development now, and again at every upgrade',
-    workaround: 'Hidden in staff time, rework and errors',
-    dxmip: 'A lower-cost alternative to traditional enterprise software investment',
-  },
-  {
-    spec: 'Disruption',
-    replace: 'Re-implementation across the business',
-    customize: 'Changes to the system everyone depends on',
-    workaround: 'Little up front, constant friction after',
-    dxmip: 'Works alongside your existing systems, not in place of them',
-  },
-  {
-    spec: 'Existing investment',
-    replace: 'Largely written off',
-    customize: 'Kept, but harder to maintain and upgrade',
-    workaround: 'Kept, but under-used',
-    dxmip: 'Preserved and extended',
-  },
-  {
-    spec: 'Business rules',
-    replace: "Reshaped to fit the new system's model",
-    customize: 'Hard-coded into customizations',
-    workaround: "Held in spreadsheets and people's heads",
-    dxmip: 'Defined by you, versioned and applied consistently',
-  },
-  {
-    spec: 'Information',
-    replace: 'Consolidated, after a long migration',
-    customize: 'Only as good as the customization',
-    workaround: 'Fragmented across files, inboxes and apps',
-    dxmip: 'Brought together around the decision being made',
-  },
-]
-
-function Options() {
-  const [option, setOption] = useState<OptionKey>('replace')
-  const tabsId = useId()
-  const keys = Object.keys(OPTIONS) as OptionKey[]
-
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-    e.preventDefault()
-    const next = (i + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length
-    setOption(keys[next])
-    document.getElementById(`${tabsId}-tab-${keys[next]}`)?.focus()
-  }
-
-  return (
-    <section id="options" aria-labelledby="options-title" className="blueprint-grid border-b border-hairline">
-      <div className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-24">
-        <SectionHead
-          id="options-title"
-          tag="// 05_OPTIONS"
-          title="There's more than one way to close a capability gap."
-          lede="Most manufacturers weigh the same options. Pick one to compare it with extending what you already have."
-        />
-
-        <div className="relative mt-12 border border-ink bg-sheet">
-          <Crosshairs />
-          <div role="tablist" aria-label="Compare DxMIP with" className="grid grid-cols-3 border-b border-hairline">
-            {keys.map((k, i) => {
-              const selected = k === option
-              return (
-                <button
-                  key={k}
-                  id={`${tabsId}-tab-${k}`}
-                  role="tab"
-                  type="button"
-                  aria-selected={selected}
-                  aria-controls={`${tabsId}-panel`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setOption(k)}
-                  onKeyDown={(e) => onKeyDown(e, i)}
-                  className={`min-h-11 border-r border-hairline px-2 font-mono text-[11px] font-semibold uppercase tracking-[0.05em] transition-colors duration-150 last:border-r-0 sm:text-xs ${
-                    selected
-                      ? 'bg-blueprint-tint text-ink shadow-[inset_0_-2px_0_var(--color-blueprint)]'
-                      : 'text-ink-3 hover:bg-paper hover:text-ink'
-                  }`}
-                >
-                  {OPTIONS[k].label}
-                </button>
-              )
-            })}
-          </div>
-
-          <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-tab-${option}`}>
-            <table className="w-full table-fixed border-collapse text-left">
-              <caption className="sr-only">
-                {OPTIONS[option].title} compared with extending your existing systems with DxMIP
-              </caption>
-              <thead>
-                <tr className="border-b border-hairline">
-                  <th scope="col" className="w-[26%] px-4 py-3 sm:w-[22%] sm:px-6">
-                    <span className="sr-only">Consideration</span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="border-l border-hairline px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3 sm:px-6"
-                  >
-                    {OPTIONS[option].title}
-                  </th>
-                  <th
-                    scope="col"
-                    className="border-l border-ink bg-blueprint-tint px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-ink sm:px-6"
-                  >
-                    Extend with DxMIP
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {OPTION_ROWS.map((row) => (
-                  <tr key={row.spec} className="border-b border-hairline last:border-b-0">
-                    <th
-                      scope="row"
-                      className="px-4 py-4 align-top font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-ink-3 sm:px-6"
-                    >
-                      {row.spec}
-                    </th>
-                    <td className="border-l border-hairline px-4 py-4 align-top text-sm leading-relaxed text-ink-3 sm:px-6 sm:text-[15px]">
-                      {row[option]}
-                    </td>
-                    <td className="border-l border-ink bg-blueprint-tint/40 px-4 py-4 align-top text-sm font-medium leading-relaxed text-ink sm:px-6 sm:text-[15px]">
-                      {row.dxmip}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-hairline bg-paper px-6 py-4 sm:px-8">
-            <p className="max-w-[52ch] text-sm leading-relaxed text-ink-3">
-              The right answer depends on your business. We're happy to talk through all of them, including the ones
-              that don't involve DxMIP.
-            </p>
-            <ButtonLink href="#explore" variant="secondary" className="min-h-10">
-              Talk through your options
-            </ButtonLink>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ */
-/* 8. Blueprint footer: start a conversation                           */
+/* 7. Blueprint footer: start a conversation                           */
 /* ------------------------------------------------------------------ */
 
 type FormState = { name: string; email: string; company: string; role: string; message: string }
@@ -1300,7 +1168,7 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
   return (
     <footer id="explore" aria-labelledby="explore-title" className="blueprint-grid-dark scroll-mt-16 text-paper">
       <div className="mx-auto max-w-[1280px] px-4 pt-20 pb-10 sm:px-6 lg:pt-24">
-        <SectionHead id="explore-title" dark tag="// 06_EXPLORE" title={PRIMARY_CTA} lede={CTA_SUPPORT} />
+        <SectionHead id="explore-title" dark tag="// 05_EXPLORE" title={PRIMARY_CTA} lede={CTA_SUPPORT} />
 
         <div className="relative mt-12 grid border border-ink-2 bg-ink lg:grid-cols-12">
           <Crosshairs light />
@@ -1454,7 +1322,7 @@ function ExploreFooter({ topic, onTopic }: { topic: Topic; onTopic: (t: Topic) =
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-1 md:col-span-5">
             <dt>DOC</dt>
-            <dd className="text-paper">DXMIP-LP-002</dd>
+            <dd className="text-paper">DXMIP-LP-003</dd>
             <dt>POSITION</dt>
             <dd className="text-paper">ERP-ADJACENT</dd>
             <dt>PRINCIPLE</dt>
@@ -1482,11 +1350,10 @@ export default function App() {
       <SpecBar />
       <main id="main">
         <Hero />
-        <ReducesStrip />
+        <BuiltStrip />
         <Challenges onPick={setTopic} />
+        <DrawingToQuote />
         <Capabilities />
-        <UseCases />
-        <Options />
       </main>
       <ExploreFooter topic={topic} onTopic={setTopic} />
     </>
