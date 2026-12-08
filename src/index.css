@@ -1,24 +1,25 @@
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 @import 'tailwindcss';
 
 @theme {
+  /* DxMIP brand guide: Deep Navy #0F2D3D, Slate Navy #29475A, Teal #12C6CB, Charcoal #1F2937, Light Gray #E5E7EB. */
   --color-paper: #f8fafc;
   --color-sheet: #ffffff;
   --color-hairline: #cbd5e1;
-  --color-grid: #e2e8f0;
-  --color-ink: #0f172a;
-  --color-ink-2: #334155;
-  --color-ink-3: #475569;
-  --color-blueprint: #0284c7;
-  --color-blueprint-text: #0369a1;
-  --color-blueprint-tint: #e0f2fe;
-  --color-amber: #f59e0b;
-  --color-amber-hover: #fbbf24;
-  --color-amber-deep: #b45309;
-  --color-slate-tint: #94a3b8;
+  --color-grid: #e5e7eb;
+  --color-ink: #0f2d3d; /* Deep Navy: primary brand colour, headlines, rules */
+  --color-ink-2: #1f2937; /* Charcoal: body text */
+  --color-ink-3: #29475a; /* Slate Navy: secondary text */
+  --color-blueprint: #12c6cb; /* Teal: data paths, active states */
+  --color-blueprint-text: #0b7377; /* Teal, darkened for text contrast (5.4:1 on paper) */
+  --color-blueprint-tint: #e3f7f8;
+  --color-signal: #12c6cb; /* Teal: the one primary action per viewport, path markers */
+  --color-signal-hover: #3dd3d7;
+  --color-slate-tint: #a9bcc8; /* secondary text on Deep Navy (7.3:1) */
+  --color-field-dark: #64869a; /* form field borders on Deep Navy (3.7:1) */
 
-  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
 
   --radius-none: 0;
@@ -35,10 +36,9 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-variation-settings: 'wdth' 100;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: 'ss01';
+    font-feature-settings: 'cv11';
   }
 
   ::selection {
@@ -69,8 +69,8 @@
     background-image:
       linear-gradient(to right, rgb(203 213 225 / 0.55) 1px, transparent 1px),
       linear-gradient(to bottom, rgb(203 213 225 / 0.55) 1px, transparent 1px),
-      linear-gradient(to right, rgb(226 232 240 / 0.6) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(226 232 240 / 0.6) 1px, transparent 1px);
+      linear-gradient(to right, rgb(229 231 235 / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(229 231 235 / 0.6) 1px, transparent 1px);
     background-size:
       64px 64px,
       64px 64px,
@@ -82,16 +82,15 @@
   .blueprint-grid-dark {
     background-color: var(--color-ink);
     background-image:
-      linear-gradient(to right, rgb(51 65 85 / 0.55) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(51 65 85 / 0.55) 1px, transparent 1px);
+      linear-gradient(to right, rgb(41 71 90 / 0.6) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(41 71 90 / 0.6) 1px, transparent 1px);
     background-size: 32px 32px;
     background-position: -1px -1px;
   }
 
   .display {
-    font-variation-settings: 'wdth' 114;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
@@ -176,11 +175,11 @@
   }
   .scale-range:hover::-webkit-slider-thumb,
   .scale-range:focus-visible::-webkit-slider-thumb {
-    background: var(--color-amber);
+    background: var(--color-signal);
   }
   .scale-range:hover::-moz-range-thumb,
   .scale-range:focus-visible::-moz-range-thumb {
-    background: var(--color-amber);
+    background: var(--color-signal);
   }
   .scale-range:focus-visible {
     outline-offset: 4px;

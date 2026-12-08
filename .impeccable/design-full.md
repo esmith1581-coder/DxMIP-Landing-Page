@@ -1,3 +1,5 @@
+> **Superseded palette and type:** the DxMIP brand guide now applies (see DESIGN.md): Deep Navy, Slate Navy, Teal, Charcoal, Light Gray, Inter. References below to Archivo, amber or the old slate/sky colours are historical.
+
 ---
 name: DxMIP
 description: The Operating System for Connected Manufacturing. Enterprise Manufacturing PaaS.
